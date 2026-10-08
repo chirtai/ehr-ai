@@ -1,0 +1,39 @@
+import redis
+from fastapi import FastAPI
+from sqlalchemy import text
+from qdrant_client import QdrantClient
+
+from app.config import settings
+from app.db.session import engine
+
+app = FastAPI(title="Clinical EHR and AI Triage")
+
+
+@app.get("/health")
+def health():
+    status = {}
+
+    # --- PostgreSQL ---
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        status["postgres"] = "ok"
+    except Exception as e:
+        status["postgres"] = f"error: {e}"
+
+    # --- Redis ---
+    try:
+        r = redis.Redis.from_url(settings.redis_url, socket_connect_timeout=2)
+        r.ping()
+        status["redis"] = "ok"
+    except Exception as e:
+        status["redis"] = f"error: {e}"
+
+    # --- Qdrant ---
+    try:
+        QdrantClient(url=settings.qdrant_url, timeout=3).get_collections()
+        status["qdrant"] = "ok"
+    except Exception as e:
+        status["qdrant"] = f"error: {e}"
+
+    return status
