@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     llm_model: str = "claude-sonnet-5-5"
 
+    encryption_key: str
+    hash_pepper: str
+
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
     @property
