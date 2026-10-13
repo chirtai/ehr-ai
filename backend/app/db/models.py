@@ -22,7 +22,7 @@ def _now():
     return mapped_column(DateTime(timezone=True),
                          server_default=func.now()) # Assign timestamp using NOW() in PostgreSQL
 
-# Declare Patient table & Constraints
+# Declare Patient table
 class Patient(Base):
     __tablename__ = "patients"
     __table_args__ = (
@@ -36,3 +36,31 @@ class Patient(Base):
     sex: Mapped[str] = mapped_column(String(1))
     phone_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = _now
+
+# Declare Allergy table
+class Allergy(Base):
+    __tablename__ = "allergies"
+
+    # Data fields (Columns)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    patient_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("patients.id", ondelete="CASCADE"), index=True)
+    substance: Mapped[str] = mapped_column(String(200))
+    reaction: Mapped[str | None] = mapped_column(String(300))
+    severity: Mapped[str | None] = mapped_column(String(20))
+
+# Declare Medical History table
+class MedicalHistory(Base):
+    __tablename__ = "medical_history"
+    __table_args__ = (
+        CheckConstraint("type IN ('chronic','surgery','family')", name="ck_history_type"),
+    )
+
+    # Data fields (Columns)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    patient_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("patients.id", ondelete="CASCADE"), index=True)
+    type: Mapped[str] = mapped_column(String(20))
+    description: Mapped[str] = mapped_column(Text)
+    icd10: Mapped[str | None] = mapped_column(String(10))
+    year: Mapped[int | None] = mapped_column(Integer)
