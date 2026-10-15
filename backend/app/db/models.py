@@ -104,4 +104,40 @@ class Encounter(Base):
     created_at: Mapped[datetime] = _now()
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+# Declare Chat Message table
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+    __table_args__ = (
+        CheckConstraint("role IN ('user','assistant','system')", name="ck_chat_role"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    encounter_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("encounters.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(10))
+    content: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = _now()
+
+# Declare Extrated Data table 
+class ExtractedData(Base):
+    __tablename__ = "extracted_data"
+
+    encounter_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("encounters.id", ondelete="CASCADE"), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSONB, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     
+# Declare Soap Note table
+class SoapNote(Base):
+    __tablename__ = "soap_notes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    encounter_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("encounters.id", ondelete="CASCADE"), unique=True)
+    ai_draft: Mapped[dict] = mapped_column(JSONB)
+    final_version: Mapped[dict | None] = mapped_column(JSONB)
+    verified_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _now()
