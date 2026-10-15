@@ -64,3 +64,19 @@ class MedicalHistory(Base):
     description: Mapped[str] = mapped_column(Text)
     icd10: Mapped[str | None] = mapped_column(String(10))
     year: Mapped[int | None] = mapped_column(Integer)
+
+# Declare User table
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("role IN ('patient','doctor','admin')", name="ck_users_role"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20))
+    display_name: Mapped[str | None] = mapped_column(String(120))
+    patient_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("patients.id"))
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = _now()
