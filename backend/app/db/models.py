@@ -15,7 +15,7 @@ from app.db.session import Base
 def _uuid_pk():
     return mapped_column(Uuid(as_uuid=True), # return uuid.UUID
                          primary_key=True, 
-                         default=uuid.uuid4()) # generate random UUID
+                         default=uuid.uuid4) # generate random UUID
 
 # Create timestamp
 def _now():
