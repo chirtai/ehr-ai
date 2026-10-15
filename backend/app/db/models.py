@@ -80,3 +80,28 @@ class User(Base):
     patient_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("patients.id"))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = _now()
+
+# Declare Encounter table
+class Encounter(Base):
+    __tablename__ = "encounters"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('intake','emergency','waiting','in_exam','done')",
+            name="ck_encounters_status"),
+        Index("ix_encounters_queue", "status", "triage_score"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patients.id"), index=True)
+    assigned_doctor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    status: Mapped[str] = mapped_column(String(20), default="intake")
+    triage_score: Mapped[int | None] = mapped_column(Integer)
+    triage_level: Mapped[str | None] = mapped_column(String(20))
+    triage_reasons: Mapped[list | None] = mapped_column(JSONB)
+    specialty: Mapped[str | None] = mapped_column(String(50))
+    red_flag: Mapped[bool] = mapped_column(Boolean, default=False)
+    red_flag_type: Mapped[str | None] = mapped_column(String(30))
+    created_at: Mapped[datetime] = _now()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    
