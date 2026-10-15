@@ -141,3 +141,41 @@ class SoapNote(Base):
     verified_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _now()
+
+# Declare Order table 
+class Order(Base):
+    __tablename__ = "orders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    encounter_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("encounters.id", ondelete="CASCADE"), index=True)
+    type: Mapped[str] = mapped_column(String(30))      # lab | imaging | other
+    detail: Mapped[str] = mapped_column(Text)
+    ordered_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = _now()
+
+# Declare Prescription table
+class Prescription(Base):
+    __tablename__ = "prescriptions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    encounter_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("encounters.id", ondelete="CASCADE"), index=True)
+    drug: Mapped[str] = mapped_column(String(200))
+    dose: Mapped[str | None] = mapped_column(String(100))
+    frequency: Mapped[str | None] = mapped_column(String(100))
+    duration: Mapped[str | None] = mapped_column(String(100))
+    prescribed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = _now()
+
+# Declare Audit Log table 
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), index=True)
+    action: Mapped[str] = mapped_column(String(50))     # view | edit | sign | login
+    resource: Mapped[str] = mapped_column(String(200))  # vd: encounter:<id>
+    ip: Mapped[str | None] = mapped_column(String(45))
+    at: Mapped[datetime] = _now()
+
