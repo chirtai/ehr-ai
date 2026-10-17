@@ -33,14 +33,24 @@ def login(
     form: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
 ):
-    user = db.query(m.User).filter(m.User.email == form.username.lower().strip()).first()
+    from app.services import ratelimit
+
+    email = form.username.lower().strip()
+
+    if ratelimit.is_locked(email):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                            "Too many incorrect attempts. Please wait 15 minutes.")
+
+    user = db.query(m.User).filter(m.User.email == email).first()
     hashed = user.password_hash if user else _DUMMY_HASH
     ok = verify_password(form.password, hashed)
 
     if not user or not ok or not user.is_active:
-        log_action(db, None, "login_failed", f"email:{form.username}", request)
+        ratelimit.record_fail(email)
+        log_action(db, None, "login_failed", f"email:{email}", request)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Incorrect email or password")
 
+    ratelimit.reset(email)
     log_action(db, user.id, "login", f"user:{user.id}", request)
     return TokenOut(access_token=create_access_token(str(user.id), user.role))
 
