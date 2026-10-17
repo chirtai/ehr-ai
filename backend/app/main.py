@@ -6,8 +6,10 @@ from qdrant_client import QdrantClient
 from app.config import settings
 from app.db.session import engine
 
-app = FastAPI(title="Clinical EHR and AI Triage")
+from app.api import auth
 
+app = FastAPI(title="Clinical EHR and AI Triage")
+app.include_router(auth.router)
 
 @app.get("/health")
 def health():
