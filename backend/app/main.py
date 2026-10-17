@@ -7,9 +7,11 @@ from app.config import settings
 from app.db.session import engine
 
 from app.api import auth
+from app.api import patient
 
 app = FastAPI(title="Clinical EHR and AI Triage")
 app.include_router(auth.router)
+app.include_router(patient.router)
 
 @app.get("/health")
 def health():
