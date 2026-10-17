@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     encryption_key: str
     hash_pepper: str
 
+    jwt_secret: str
+    jwt_expire_minutes: int = 30
+
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
     @property
