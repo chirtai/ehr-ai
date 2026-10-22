@@ -89,6 +89,7 @@ class Encounter(Base):
             "status IN ('intake','emergency','waiting','in_exam','done')",
             name="ck_encounters_status"),
         Index("ix_encounters_queue", "status", "triage_score"),
+        CheckConstraint("red_flag_level IN ('hard','soft')", name="ck_encounters_flag_level"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -101,6 +102,10 @@ class Encounter(Base):
     specialty: Mapped[str | None] = mapped_column(String(50))
     red_flag: Mapped[bool] = mapped_column(Boolean, default=False)
     red_flag_type: Mapped[str | None] = mapped_column(String(30))
+    red_flag_level: Mapped[str | None] = mapped_column(String(10))    # hard | soft
+    red_flag_source: Mapped[str | None] = mapped_column(String(20))   # screening|regex|semantic
+    screening_done: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false")
     created_at: Mapped[datetime] = _now()
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
