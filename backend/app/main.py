@@ -1,3 +1,6 @@
+import logging
+from contextlib import asynccontextmanager
+
 import redis
 from fastapi import FastAPI
 from sqlalchemy import text
@@ -6,12 +9,24 @@ from qdrant_client import QdrantClient
 from app.config import settings
 from app.db.session import engine
 
-from app.api import auth
-from app.api import patient
+from app.api import auth, chat, patient
+from app.services import semantic_flag
 
-app = FastAPI(title="Clinical EHR and AI Triage")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if settings.semantic_enabled:
+        try:
+            semantic_flag.warmup()
+        except Exception:
+            logging.getLogger(__name__).exception("semantic warmup failed")
+    yield
+
+
+app = FastAPI(title="Clinical EHR and AI Triage",  lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(patient.router)
+app.include_router(chat.router)
 
 @app.get("/health")
 def health():
