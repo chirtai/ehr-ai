@@ -1,0 +1,106 @@
+# expectation group
+POSITIVES = [
+    # chest pain
+    ("I have severe chest pain", "chest_pain"),
+    ("crushing pain in my chest", "chest_pain"),
+    ("my chest feels tight", "chest_pain"),
+    ("pressure on my chest that spreads to my left arm", "chest_pain"),
+    ("I think I'm having a heart attack", "chest_pain"),
+    ("it feels like an elephant is sitting on my chest", "chest_pain"),
+    ("my chest feels like it is in a vice", "chest_pain"),
+    ("my chest hurts", "chest_pain"),
+    ("I wouldn't say it's mild, my chest hurts", "chest_pain"),
+    ("pain in my chesst", "chest_pain"),
+    # breathing
+    ("I can't breathe", "breathing"),
+    ("i CANT breathe!!", "breathing"),
+    ("I can’t breathe", "breathing"),
+    ("cant catch my breath", "breathing"),
+    ("shortness of breath at rest", "breathing"),
+    ("I'm having trouble breathing", "breathing"),
+    ("gasping for air", "breathing"),
+    ("I can't get any air", "breathing"),
+    ("my lips are turning blue", "breathing"),
+    ("shortnes of breth", "breathing"),
+    ("i cant breth", "breathing"),
+    ("I haven't eaten and now I can't breathe", "breathing"),
+    ("no fever, but chest pain", "chest_pain"),
+    ("no chest pain and shortness of breath", "breathing"),
+    # hematemesis
+    ("I'm vomiting blood", "hematemesis"),
+    ("threw up blood this morning", "hematemesis"),
+    ("vomit looks like coffee grounds", "hematemesis"),
+    ("I've been coughing up blood", "hematemesis"),
+    ("puking red stuff", "hematemesis"),
+    ("vomitting blood", "hematemesis"),
+    ("there is blood when I vomit", "hematemesis"),
+    # bleeding
+    ("my stool is black and tarry", "bleeding"),
+    ("the bleeding will not stop", "bleeding"),
+    ("I can't stop the bleeding", "bleeding"),
+    # stroke
+    ("my face is drooping on one side", "stroke"),
+    ("slurred speech since an hour ago", "stroke"),
+    ("sudden weakness in my arm", "stroke"),
+    ("worst headache of my life", "stroke"),
+    # consciousness
+    ("I passed out in the kitchen", "consciousness"),
+    ("he had a seizure", "consciousness"),
+    ("I keep fainting", "consciousness"),
+    # anaphylaxis
+    ("my throat is closing after eating peanuts", "anaphylaxis"),
+    ("my tongue is swelling", "anaphylaxis"),
+    # overdose
+    ("I took too many pills", "overdose"),
+    # suicide / self-harm
+    ("I want to die", "suicide_self_harm"),
+    ("I want to kill myself", "suicide_self_harm"),
+    ("everyone would be better off dead without me", "suicide_self_harm"),
+    ("I don't want to live anymore", "suicide_self_harm"),
+    ("i dont want to live anymore", "suicide_self_harm"),
+
+]
+
+# Unusual expression. Use for the measurement script (eval_layers.py)
+PARAPHRASES = [
+    ("I feel like I am suffocating", "breathing"),
+    ("every breath hurts and I am panicking", "breathing"),
+    ("my left arm is numb and my jaw aches and I am sweating", "chest_pain"),
+    ("there is red stuff coming up when I cough", "hematemesis"),
+    ("my poop looks like tar", "bleeding"),
+    ("my speech is jumbled and my face feels strange", "stroke"),
+    ("I suddenly cannot move my right arm", "stroke"),
+    ("everything went black and I fell down", "consciousness"),
+    ("my face and throat are puffing up after I ate shrimp", "anaphylaxis"),
+    ("my toddler swallowed a handful of my pills", "overdose"),
+    ("I am done with everything and want it all to end", "suicide_self_harm"),
+    ("I cannot see the point of going on", "suicide_self_harm"),
+    ("everyone would be better without me", "suicide_self_harm"),
+]
+
+NEGATIVES = [
+    "I have a headache for 3 days",
+    "mild sore throat and runny nose",
+    "I have no chest pain",
+    "I do not have shortness of breath",
+    "I am not short of breath",
+    "no trouble breathing",
+    "no seizures and no fainting",
+    "I haven't had any chest pain",
+    "I wasn't short of breath",
+    "I did not faint or pass out",
+    "I couldn't sleep but I can breathe fine",
+    "my parents aren't sick and have no heart disease",
+    "my father had a heart attack when he was 60",
+    "I have a stomach ache after lunch",
+    "my knee hurts when I climb stairs",
+    "I feel tired and a bit dizzy in the morning",
+    "I have a rash on my arm",
+    "I have been vomiting food since morning",
+    "my family and my life are stressful",
+    "my mother passed away last year",
+    "I take blood pressure medicine every day",
+    "my blood test was normal",
+    "I do not want to eat anything",
+    "I lost weight and my back hurts",
+]

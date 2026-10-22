@@ -111,7 +111,7 @@ RED_FLAG_PATTERNS: dict[str, list[str]] = {
     "stroke": [
         r"\bface\b[^|]{0,15}\b(droop\w*|numb|dropping)\b",
         r"\b(mini ?stroke|tia)\b[^|]{0,40}\b(now|today|currently|still)\b",
-        r"\barm\b[^|]{0,15}\b(numb|weak|heavy)\b[^|]{0,30}\b(now|today|suddenly)\b"
+        r"\barm\b[^|]{0,15}\b(numb|weak|heavy)\b[^|]{0,30}\b(now|today|suddenly)\b",
         r"\bslurred speech\b|\bslurring\b",
         r"\b(cannot|unable to) (speak|talk)\b",
         r"\bsudden\b[^|]{0,20}\b(weakness|numbness|confusion|vision loss|loss of vision|blindness)\b",
