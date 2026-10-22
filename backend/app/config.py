@@ -24,6 +24,13 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
+    emergency_number: str = "115"
+    crisis_line_text: str = "a local crisis line or someone you trust"
+    embed_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    semantic_enabled: bool = True
+    semantic_soft: float = 0.50
+
+    
     @property
     def database_url(self) -> str:
         return (
