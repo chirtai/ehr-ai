@@ -58,9 +58,6 @@ EXEMPLARS: dict[str, list[str]] = {
 # Groups are never skipped due to negation (similar to _NEVER_NEGATE in the regex layer)
 ALWAYS_CHECK = {"suicide_self_harm", "overdose"}
 
-# Threshold setting
-THRESHOLDS = {"suicide_self_harm": 0.40}
-
 _NEG_CLAUSE = re.compile(
     r"\b(no|without|denies|deny|never)\b"
     r"|\b(am|is|are|was|were|do|does|did|have|has|had) not\b"
@@ -68,7 +65,7 @@ _NEG_CLAUSE = re.compile(
 
 
 def threshold(cat: str) -> float:
-    return THRESHOLDS.get(cat, settings.semantic_soft)
+    return settings.THRESHOLDS.get(cat, settings.semantic_soft)
 
 
 # [(clause, contains_negation)]

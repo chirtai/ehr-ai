@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -30,6 +31,14 @@ class Settings(BaseSettings):
     semantic_enabled: bool = True
     semantic_soft: float = 0.50
 
+
+    @property
+    def THRESHOLDS(self) -> dict[str, float]:
+        try:
+            return json.loads(self.semantic_thresholds)
+        except Exception:
+            return {}
+        
     
     @property
     def database_url(self) -> str:
