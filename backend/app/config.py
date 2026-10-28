@@ -14,8 +14,12 @@ class Settings(BaseSettings):
     redis_url: str
     qdrant_url: str
 
-    anthropic_api_key: str = ""
-    llm_model: str = "claude-sonnet-5-5"
+    llm_model: str = "qwen2.5:7b-instruct"
+    safety_model: str = "qwen2.5:7b-instruct"
+    llm_base_url: str = "http://localhost:11434"
+    llm_num_ctx: int = 8192
+    llm_timeout: float = 120.0 
+    llm_yes_level: str = "hard"     # what an LLM "yes" does: "hard" (lock) or "soft" (warn only)
 
     encryption_key: str
     hash_pepper: str
