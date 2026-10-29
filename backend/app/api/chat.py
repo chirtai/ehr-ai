@@ -11,12 +11,16 @@ from app.config import settings
 from app.db import models as m
 from app.db.session import get_db
 from app.deps import require_roles
-from app.services import safety, screening
+from app.services import guard, interview, llm_safety, safety, screening
 from app.services.audit import log_action
+from app.services.context import load_patient_context
 from app.services.red_flag import Flag, emergency_message
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/encounters", tags=["chat"])
+
+GREETING = ("Hi, I'm the clinic's automated intake assistant (not a doctor). I'll ask a few "
+            "questions so the doctor is prepared. What brings you in today?")
 
 
 class MessageIn(BaseModel):
@@ -27,10 +31,11 @@ class ScreeningIn(BaseModel):
     answers: dict[str, bool]
 
 
+# ---------------- helpers ----------------
 def _own_encounter(db: Session, encounter_id: uuid.UUID, user: m.User) -> m.Encounter:
     enc = db.get(m.Encounter, encounter_id)
     if not enc or enc.patient_id != user.patient_id:
-        raise HTTPException(404, "Encounter not found")      # not revealing its existence
+        raise HTTPException(404, "Encounter not found")       # do not reveal existence
     return enc
 
 
@@ -39,7 +44,14 @@ def _locked_response() -> JSONResponse:
         "locked": True, "message": emergency_message()})
 
 
+def _unavailable_detail() -> str:
+    return ("We could not safely process your message right now. "
+            f"If this is an emergency, call {settings.emergency_number} now. "
+            "Otherwise please try again in a moment.")
+
+
 def _lock(db: Session, enc: m.Encounter, flag: Flag, user: m.User, request: Request):
+    """Hard flag: lock the encounter on the server side and record why."""
     enc.red_flag = True
     enc.red_flag_type = flag.category
     enc.red_flag_level = "hard"
@@ -52,6 +64,52 @@ def _lock(db: Session, enc: m.Encounter, flag: Flag, user: m.User, request: Requ
     return {"locked": True, "category": flag.category, "message": flag.message}
 
 
+def _apply_soft(db: Session, enc: m.Encounter, flag: Flag, user: m.User,
+                request: Request) -> str | None:
+    """Record a soft flag for the doctor. Return the warning text only when it should be shown.
+
+    To limit alarm fatigue the warning is shown once per encounter, except for
+    self-harm which is always shown again.
+    """
+    first = enc.red_flag_level is None
+    enc.red_flag = True
+    if first:
+        enc.red_flag_level = "soft"
+        enc.red_flag_type = flag.category
+        enc.red_flag_source = flag.source
+    db.add(m.ChatMessage(encounter_id=enc.id, role="system",
+                         content=f"[soft flag: {flag.category}; {flag.source}; {flag.matched}]"))
+    db.commit()
+    log_action(db, user.id, "red_flag_soft",
+               f"encounter:{enc.id}:{flag.category}:{flag.source}", request)
+    if first or flag.category == "suicide_self_harm":
+        return flag.message
+    return None
+
+
+def _save_extracted(db: Session, encounter_id: uuid.UUID, data: dict) -> None:
+    row = db.get(m.ExtractedData, encounter_id)
+    if row is None:
+        db.add(m.ExtractedData(encounter_id=encounter_id, data=data))
+    else:
+        row.data = data       # assign a NEW dict: in-place JSONB mutation is not detected
+
+
+def _enter(user: m.User, enc: m.Encounter) -> None:
+    """Rate limit + per-encounter lock. Raises HTTPException when the request must stop."""
+    try:
+        limited = guard.over_limit(str(user.id))
+        got_lock = (not limited) and guard.acquire(str(enc.id))
+    except Exception:
+        log.exception("guard (redis) unavailable")
+        raise HTTPException(503, detail=_unavailable_detail())
+    if limited:
+        raise HTTPException(429, "You are sending messages too fast. Please wait a moment.")
+    if not got_lock:
+        raise HTTPException(429, "Your previous message is still being processed.")
+
+
+# ---------------- endpoints ----------------
 @router.post("", status_code=201)
 def create_encounter(request: Request,
                      user: m.User = Depends(require_roles("patient")),
@@ -89,10 +147,12 @@ def submit_screening(encounter_id: uuid.UUID, body: ScreeningIn, request: Reques
                          content="Safety screening answers: " + json.dumps(body.answers)))
     if flag:
         return _lock(db, enc, flag, user, request)
+
     enc.screening_done = True
+    db.add(m.ChatMessage(encounter_id=enc.id, role="assistant", content=GREETING))
     db.commit()
     log_action(db, user.id, "screening", f"encounter:{enc.id}", request)
-    return {"locked": False, "screening_done": True}
+    return {"locked": False, "screening_done": True, "greeting": GREETING}
 
 
 @router.post("/{encounter_id}/messages")
@@ -100,7 +160,17 @@ def send_message(encounter_id: uuid.UUID, body: MessageIn, request: Request,
                  user: m.User = Depends(require_roles("patient")),
                  db: Session = Depends(get_db)):
     enc = _own_encounter(db, encounter_id, user)
+    _enter(user, enc)
+    try:
+        # Another request may have changed the encounter while we waited for the lock
+        db.refresh(enc)
+        return _process_message(db, enc, user, body.content, request)
+    finally:
+        guard.release(str(enc.id))
 
+
+def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
+                     request: Request):
     if enc.status == "emergency":
         return _locked_response()
     if enc.status != "intake":
@@ -108,43 +178,73 @@ def send_message(encounter_id: uuid.UUID, body: MessageIn, request: Request,
     if not enc.screening_done:
         raise HTTPException(409, "Please complete the safety questions first")
 
-    # 1) Save the message FIRST, even if the next step fails.
-    db.add(m.ChatMessage(encounter_id=enc.id, role="user", content=body.content))
+    # 1) Save the patient's message FIRST, even if a later step fails
+    db.add(m.ChatMessage(encounter_id=enc.id, role="user", content=content))
     db.commit()
 
-    # 2) Red flag detected. Error = fail closed: Do NOT continue running
+    # 2) Layers A-C (normalize, regex, embedding). An error here = fail closed
     try:
-        result = safety.assess(body.content)
+        result = safety.assess(content)
     except Exception:
         log.exception("red flag detection failed")
         log_action(db, user.id, "redflag_error", f"encounter:{enc.id}", request)
-        raise HTTPException(503, detail=(
-            "We could not safely process your message. "
-            f"If this is an emergency, call {settings.emergency_number} now."))
+        raise HTTPException(503, detail=_unavailable_detail())
 
-    for layer in result.layer_errors:          # Soft layer failure: record
+    for layer in result.layer_errors:            # a soft layer failed: record it, never hide it
         log_action(db, user.id, f"layer_error:{layer}", f"encounter:{enc.id}", request)
 
-    flag = result.flag
-    if flag and flag.level == "hard":
-        return _lock(db, enc, flag, user, request)
+    if result.flag and result.flag.level == "hard":
+        return _lock(db, enc, result.flag, user, request)
 
     warning = None
-    if flag and flag.level == "soft":
-        enc.red_flag = True                    # The doctor will find this case outstanding.
-        if enc.red_flag_level is None:
-            enc.red_flag_level = "soft"
-            enc.red_flag_type = flag.category
-            enc.red_flag_source = flag.source
-        db.add(m.ChatMessage(encounter_id=enc.id, role="system",
-                             content=f"[soft flag: {flag.category}; {flag.matched}]"))
-        db.commit()
-        log_action(db, user.id, "red_flag_soft",
-                   f"encounter:{enc.id}:{flag.category}", request)
-        warning = flag.message
+    if result.flag:                               # soft flag from the embedding layer
+        warning = _apply_soft(db, enc, result.flag, user, request)
 
-    # 3) No AI yet: false answer. Will replace this section with LLM later.
-    reply = "Thanks. (AI interview will be connected.)"
-    db.add(m.ChatMessage(encounter_id=enc.id, role="assistant", content=reply))
+    rows = (db.query(m.ChatMessage).filter_by(encounter_id=enc.id)
+            .order_by(m.ChatMessage.id).all())
+    last_assistant = next((r.content for r in reversed(rows) if r.role == "assistant"), None)
+
+    # 3) Layer D: LLM safety classifier. It can only RAISE the alarm; failure = fail closed
+    try:
+        llm_flag = llm_safety.classify(content, last_assistant)
+    except Exception:
+        log.exception("LLM safety classifier failed")
+        db.add(m.ChatMessage(encounter_id=enc.id, role="system",
+                             content="[LLM safety check unavailable for the previous message]"))
+        db.commit()
+        log_action(db, user.id, "llm_safety_error", f"encounter:{enc.id}", request)
+        raise HTTPException(503, detail=_unavailable_detail())
+
+    if llm_flag:
+        if llm_flag.level == "hard":
+            return _lock(db, enc, llm_flag, user, request)
+        warning = _apply_soft(db, enc, llm_flag, user, request) or warning
+
+    # 4) The interview: extract facts, then ask the next question (or finish)
+    try:
+        context_text = load_patient_context(db, enc.patient_id)["text"]
+        row = db.get(m.ExtractedData, enc.id)
+        turn = interview.run_turn(
+            history=interview.build_messages(rows),
+            context_text=context_text,
+            data=row.data if row else {},
+            last_question=last_assistant or "",
+            user_text=content,
+            user_turns=sum(1 for r in rows if r.role == "user"),
+        )
+    except Exception:
+        log.exception("interview turn failed")
+        log_action(db, user.id, "interview_error", f"encounter:{enc.id}", request)
+        raise HTTPException(503, detail=_unavailable_detail())
+
+    # 5) Persist the result; the intake ends when the turn says so
+    _save_extracted(db, enc.id, turn.data)
+    db.add(m.ChatMessage(encounter_id=enc.id, role="assistant", content=turn.reply))
+    if turn.done:
+        # Step 6 will compute triage score + specialty right here, Step 7 the SOAP note
+        enc.status = "waiting"
     db.commit()
-    return {"locked": False, "message": reply, "warning": warning}
+    if turn.done:
+        log_action(db, user.id, "interview_done", f"encounter:{enc.id}", request)
+
+    return {"locked": False, "message": turn.reply, "warning": warning, "done": turn.done}
