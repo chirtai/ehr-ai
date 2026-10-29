@@ -11,7 +11,7 @@ from app.config import settings
 from app.db import models as m
 from app.db.session import get_db
 from app.deps import require_roles
-from app.services import guard, interview, llm_safety, safety, screening
+from app.services import guard, interview, llm_safety, safety, screening, triage
 from app.services.audit import log_action
 from app.services.context import load_patient_context
 from app.services.red_flag import Flag, emergency_message
@@ -57,6 +57,7 @@ def _lock(db: Session, enc: m.Encounter, flag: Flag, user: m.User, request: Requ
     enc.red_flag_level = "hard"
     enc.red_flag_source = flag.source
     enc.status = "emergency"
+    triage.apply(enc, triage.emergency_result(flag.category, flag.source))   # top of the queue
     db.add(m.ChatMessage(encounter_id=enc.id, role="assistant", content=flag.message))
     db.commit()
     log_action(db, user.id, "red_flag",
@@ -85,6 +86,19 @@ def _apply_soft(db: Session, enc: m.Encounter, flag: Flag, user: m.User,
     if first or flag.category == "suicide_self_harm":
         return flag.message
     return None
+
+
+def _score(enc: m.Encounter, data: dict, ctx: dict) -> None:
+    """Compute and store the triage result. A scoring failure must never lose the patient
+    or push them to the bottom of the queue, so it falls back to a mid-high priority."""
+    try:
+        result = triage.assess(
+            data, age=ctx.get("age"), chronic=ctx.get("chronic") or [],
+            flag_level=enc.red_flag_level, flag_category=enc.red_flag_type)
+    except Exception:
+        log.exception("triage scoring failed")
+        result = triage.fallback_result("automatic scoring failed: review manually")
+    triage.apply(enc, result)
 
 
 def _save_extracted(db: Session, encounter_id: uuid.UUID, data: dict) -> None:
@@ -222,7 +236,8 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
 
     # 4) The interview: extract facts, then ask the next question (or finish)
     try:
-        context_text = load_patient_context(db, enc.patient_id)["text"]
+        ctx = load_patient_context(db, enc.patient_id)
+        context_text = ctx["text"]
         row = db.get(m.ExtractedData, enc.id)
         turn = interview.run_turn(
             history=interview.build_messages(rows),
@@ -241,7 +256,7 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
     _save_extracted(db, enc.id, turn.data)
     db.add(m.ChatMessage(encounter_id=enc.id, role="assistant", content=turn.reply))
     if turn.done:
-        # Step 6 will compute triage score + specialty right here, Step 7 the SOAP note
+        _score(enc, turn.data, ctx)      # triage score + specialty + reasons
         enc.status = "waiting"
     db.commit()
     if turn.done:
