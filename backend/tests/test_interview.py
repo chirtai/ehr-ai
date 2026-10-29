@@ -173,3 +173,19 @@ def test_scrub_masks_phone_and_email_but_keeps_short_numbers():
     s = interview.scrub("call 0900 000 001 or me@x.com, pain 8/10 for 3 days since 2024-01-15")
     assert "0900" not in s and "me@x.com" not in s
     assert "8/10" in s and "2024-01-15" in s
+
+
+def test_placeholder_values_are_dropped(monkeypatch):
+    use(monkeypatch, ext(symptoms=[{"name": "headache", "location": "unknown",
+                                    "duration": "N/A", "severity": 8}]))
+    upd = interview.extract("Where is it?", "idk", {})
+    s = upd.symptoms[0]
+    assert s.location is None and s.duration is None and s.severity == 8
+
+
+def test_recorded_symptom_counts_as_complaint():
+    data = {"chief_complaint": None, "associated_symptoms": [], "pertinent_negatives": [],
+            "current_medications": [],
+            "symptoms": [{"name": "headache", "duration": "3 days", "severity": 8}]}
+    assert interview.core_complete(data)
+    assert "location" in interview.missing_items(data)      # unknown location is still "missing"

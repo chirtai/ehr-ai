@@ -7,9 +7,9 @@ from app.services import llm, llm_safety
 from tests.fakes import ScriptedChat
 
 
-def verdict(emergency, category="none", reason="r"):
-    return json.dumps({"reason": reason, "emergency": emergency, "category": category})
-
+def verdict(emergency, category="none", reason="r", evidence=""):
+    return json.dumps({"reason": reason, "evidence": evidence,
+                       "emergency": emergency, "category": category})
 
 def use(monkeypatch, *outputs):
     fake = ScriptedChat(*outputs)
@@ -30,7 +30,7 @@ def test_yes_can_be_downgraded_to_soft(monkeypatch):
 
 
 def test_uncertain_is_soft(monkeypatch):
-    use(monkeypatch, verdict("uncertain", "chest_pain"))
+    use(monkeypatch, verdict("uncertain", "chest_pain", evidence="feels odd"))
     assert llm_safety.classify("my arm feels odd").level == "soft"
 
 
@@ -71,3 +71,29 @@ def test_prompt_has_question_and_patient_cannot_close_tag(monkeypatch):
     assert "Do you have chest pain?" in content
     assert content.count("</patient_message>") == 1
     assert call["schema"] == llm_safety.SCHEMA and call["temperature"] == 0.0
+
+
+def test_uncertain_without_evidence_is_ignored(monkeypatch):
+    use(monkeypatch, verdict("uncertain", "chest_pain", evidence=""))
+    assert llm_safety.classify("idk", "Where does it hurt?") is None
+
+
+def test_uncertain_with_invented_evidence_is_ignored(monkeypatch):
+    use(monkeypatch, verdict("uncertain", "chest_pain", evidence="crushing chest pain"))
+    assert llm_safety.classify("idk", "Where does it hurt?") is None
+
+
+def test_uncertain_with_real_evidence_is_kept(monkeypatch):
+    use(monkeypatch, verdict("uncertain", "chest_pain", evidence="Left ARM feels odd!"))
+    f = llm_safety.classify("my left arm feels odd.", None)
+    assert f is not None and f.level == "soft" and "evidence" in f.matched
+
+
+def test_evidence_may_come_from_the_assistant_question(monkeypatch):
+    use(monkeypatch, verdict("uncertain", "chest_pain", evidence="chest pain"))
+    assert llm_safety.classify("yes", "Do you have chest pain?") is not None
+
+
+def test_yes_is_never_dropped_for_missing_evidence(monkeypatch):
+    use(monkeypatch, verdict("yes", "consciousness", evidence=""))
+    assert llm_safety.classify("x").level == "hard"

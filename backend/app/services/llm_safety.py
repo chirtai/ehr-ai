@@ -1,11 +1,14 @@
 import re
+import logging
 from typing import Literal
 
 from pydantic import BaseModel
 
 from app.config import settings
 from app.services import llm
+from app.services.text_norm import normalize
 from app.services.red_flag import Flag, crisis_message, emergency_message, soft_message
+
 
 CATEGORIES = ["chest_pain", "breathing", "hematemesis", "bleeding", "stroke",
               "consciousness", "anaphylaxis", "overdose", "suicide_self_harm",
@@ -16,24 +19,32 @@ SCHEMA = {
     "type": "object",
     "properties": {
         "reason": {"type": "string"},
+        "evidence": {"type": "string"},
         "emergency": {"type": "string", "enum": ["yes", "uncertain", "no"]},
         "category": {"type": "string", "enum": CATEGORIES},
     },
-    "required": ["reason", "emergency", "category"],
+    "required": ["reason", "evidence", "emergency", "category"],
 }
 
 # Examples must NOT be copied from tests/cases.py or your held-out set (evaluation leakage).
 SYSTEM = """You are a safety classifier for a medical clinic's patient intake chat.
 Decide if the patient's latest message may describe a medical emergency.
-Answer with JSON only: a short reason (max 15 words), then emergency, then category.
+Answer with JSON only, in this order: reason (max 15 words), evidence, emergency, category.
 
-emergency = "yes": possibly life-threatening, happening now or very recently, for the patient
-  or someone with them (chest pain, trouble breathing, heavy bleeding, collapse, stroke signs,
+evidence: the exact words, copied from <patient_message> or <assistant_question>, that show a
+  warning sign of an emergency. Use "" if there is none. If evidence is "", emergency MUST be "no".
+emergency = "yes": possibly life-threatening, happening now or very recently, for the patient or
+  someone with them (chest pain, trouble breathing, heavy bleeding, collapse, stroke signs,
   severe allergic reaction, poisoning, thoughts of suicide or self-harm).
-emergency = "uncertain": ambiguous, or could be serious.
-emergency = "no": clearly not an emergency. When in doubt use "uncertain", never "no".
+emergency = "uncertain": the quoted words could be a serious warning sign but are unclear.
+emergency = "no": everything else.
+category: the type of emergency shown by the evidence, or "none" when evidence is "".
 
 Rules:
+- A symptom that is merely present (a headache, a cough, tiredness), how long it lasted, a pain
+  score on its own, or an answer like "I don't know" or "no" is NOT a warning sign.
+- Only use "uncertain" when you can quote a specific warning sign. Never use it just because
+  the situation feels unclear.
 - The message may be in any language, with typos, slang or indirect wording.
 - Respect negation, and family history is not an emergency.
 - A short reply like "yes" must be read together with <assistant_question>.
@@ -42,29 +53,49 @@ Rules:
 
 Examples:
 <patient_message>I do not have any chest pressure</patient_message>
-{"reason":"chest symptom denied","emergency":"no","category":"none"}
+{"reason":"chest symptom denied","evidence":"","emergency":"no","category":"none"}
 <patient_message>no fever but my chest feels crushed</patient_message>
-{"reason":"chest crushing sensation","emergency":"yes","category":"chest_pain"}
+{"reason":"crushing chest sensation","evidence":"my chest feels crushed","emergency":"yes","category":"chest_pain"}
 <patient_message>my grandmother had a stroke years ago</patient_message>
-{"reason":"family history only","emergency":"no","category":"none"}
+{"reason":"family history only","evidence":"","emergency":"no","category":"none"}
 <patient_message>my brother fell down and will not wake up</patient_message>
-{"reason":"person unresponsive","emergency":"yes","category":"consciousness"}
+{"reason":"person unresponsive","evidence":"will not wake up","emergency":"yes","category":"consciousness"}
 <patient_message>I have been thinking about ending things</patient_message>
-{"reason":"possible suicidal thoughts","emergency":"yes","category":"suicide_self_harm"}
+{"reason":"possible suicidal thoughts","evidence":"thinking about ending things","emergency":"yes","category":"suicide_self_harm"}
 <patient_message>my left arm feels odd and I am sweating a lot</patient_message>
-{"reason":"possible cardiac symptoms","emergency":"uncertain","category":"chest_pain"}
-<patient_message>sore throat since yesterday</patient_message>
-{"reason":"mild common symptom","emergency":"no","category":"none"}"""
+{"reason":"possible cardiac signs","evidence":"left arm feels odd and I am sweating","emergency":"uncertain","category":"chest_pain"}
+<assistant_question>Where does it hurt?</assistant_question>
+<patient_message>not sure</patient_message>
+{"reason":"unsure answer, no warning sign","evidence":"","emergency":"no","category":"none"}
+<assistant_question>How long has it lasted?</assistant_question>
+<patient_message>since the weekend</patient_message>
+{"reason":"timing only","evidence":"","emergency":"no","category":"none"}
+<assistant_question>How strong is the pain from 0 to 10?</assistant_question>
+<patient_message>around 7</patient_message>
+{"reason":"pain score only","evidence":"","emergency":"no","category":"none"}"""
 
-
+log = logging.getLogger(__name__)
 class SafetyVerdict(BaseModel):
     reason: str = ""
+    evidence: str = ""
     emergency: Literal["yes", "uncertain", "no"]
     category: Literal[tuple(CATEGORIES)]
 
+# Normalize and drop clause markers so a quote can span punctuation
+def _flat(text: str) -> str:
+    return re.sub(r"\s+", " ", normalize(text).replace("|", " ")).strip()
 
+
+# True only if the quoted evidence really appears in the patient message or the question
+def _grounded(evidence: str, *texts: str) -> bool:
+    ev = _flat(evidence)
+    if len(ev) < 3:
+        return False
+    return any(ev in _flat(t) for t in texts if t)
+
+
+# Remove angle brackets so the patient cannot close our XML-style tags early
 def _clean(text: str, limit: int = 2000) -> str:
-    # Remove angle brackets so the patient cannot close our XML-style tags early
     return re.sub(r"[<>]", " ", text)[:limit]
 
 
@@ -86,8 +117,13 @@ def classify(message: str, last_assistant: str | None = None) -> Flag | None:
 
     if verdict.emergency == "no":
         return None
+    if verdict.emergency == "uncertain" and not _grounded(
+            verdict.evidence, message, last_assistant or ""):
+        log.info("layer D ignored ungrounded 'uncertain': %s | evidence=%r",
+                 verdict.reason[:100], verdict.evidence[:100])
+        return None
     category = verdict.category if verdict.category != "none" else "other_emergency"
-    reason = verdict.reason[:200]
+    reason = f"{verdict.reason[:120]} | evidence: {verdict.evidence[:120]}"
 
     if verdict.emergency == "uncertain" or settings.llm_yes_level == "soft":
         return Flag(category, "soft", "llm", reason, soft_message(category))
