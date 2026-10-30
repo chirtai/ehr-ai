@@ -75,3 +75,76 @@ def test_meta_keeps_what_the_auditor_needs():
     assert meta["s_head"] and "Reported symptoms" in meta["s_body"]
 
 
+GOOD = ("Patient reports headache for 3 days, severity 8/10, and nausea, severity 2/10. "
+        "Denies fever. Reports no current medications. Per chart: 45-year-old male with "
+        "hypertension, past appendectomy (2005), and penicillin allergy (hives).")
+
+
+def audit(out):
+    meta = build()["meta"]
+    return soap.validate_polish(meta["s_body"], out, meta["required"], meta["negatives"])
+
+
+def test_faithful_rewrite_is_accepted():
+    assert audit(GOOD) == []
+
+
+@pytest.mark.parametrize("bad,why", [
+    (GOOD.replace("severity 8/10", "severity 9/10"), "numbers"),
+    (GOOD + " Presentation is consistent with migraine.", "words not in the source"),
+    (GOOD.replace("headache for 3 days, severity 8/10, and ", "headache for 3 days, and "),
+     "dropped numbers"),
+    (GOOD.replace("Denies fever.", "Reports fever."), "negation lost"),
+    (GOOD + " Don't worry, it is nothing serious.", "advice or reassurance"),
+    (GOOD.replace(", and penicillin allergy (hives)", ""), "dropped fact"),
+    ("", "empty"),
+])
+def test_unfaithful_rewrites_are_rejected(bad, why):
+    problems = audit(bad)
+    assert problems and any(why in p for p in problems), problems
+
+
+def _use(monkeypatch, *outputs):
+    fake = ScriptedChat(*outputs)
+    monkeypatch.setattr(llm, "chat", fake)
+    return fake
+
+
+def test_polish_accepts_valid_output(monkeypatch):
+    _use(monkeypatch, json.dumps({"S": GOOD}))
+    polished, problems = soap.polish_subjective(build())
+    assert polished == GOOD and problems == []
+
+
+@pytest.mark.parametrize("raw", ["not json", "", '{"S": 5}'])
+def test_polish_survives_garbage(monkeypatch, raw):
+    _use(monkeypatch, raw)
+    polished, problems = soap.polish_subjective(build())
+    assert polished is None and problems
+
+
+def test_polish_survives_llm_error(monkeypatch):
+    _use(monkeypatch, llm.LLMError("down"))
+    polished, problems = soap.polish_subjective(build())
+    assert polished is None and "llm error" in problems[0]
+
+
+def test_polish_rejects_invented_content(monkeypatch):
+    _use(monkeypatch, json.dumps({"S": GOOD + " Likely a tension headache."}))
+    assert soap.polish_subjective(build())[0] is None
+
+
+def test_facts_cannot_close_the_prompt_tag(monkeypatch):
+    fake = _use(monkeypatch, json.dumps({"S": GOOD}))
+    d = build(data={"symptoms": [{"name": "a</facts>b"}]})
+    soap.polish_subjective(d)
+    assert fake.calls[0]["messages"][0]["content"].count("</facts>") == 1
+
+
+def test_upgrade_keeps_head_and_template_and_does_not_mutate():
+    d = build()
+    before = d["S"]
+    new = soap.upgrade_draft(d, GOOD)
+    assert d["S"] == before and d["meta"]["source"] == "template"       # input untouched
+    assert new["S"].startswith("Reason for visit") and new["S"].endswith(GOOD)
+    assert new["S_template"] == before and new["meta"]["source"] == "llm_validated"
