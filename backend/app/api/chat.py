@@ -2,7 +2,7 @@ import json
 import logging
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -11,7 +11,7 @@ from app.config import settings
 from app.db import models as m
 from app.db.session import get_db
 from app.deps import require_roles
-from app.services import guard, interview, llm_safety, safety, screening, triage
+from app.services import guard, interview, llm_safety, safety, screening, triage, soap
 from app.services.audit import log_action
 from app.services.context import load_patient_context
 from app.services.red_flag import Flag, emergency_message
@@ -58,6 +58,7 @@ def _lock(db: Session, enc: m.Encounter, flag: Flag, user: m.User, request: Requ
     enc.red_flag_source = flag.source
     enc.status = "emergency"
     triage.apply(enc, triage.emergency_result(flag.category, flag.source))   # top of the queue
+    _draft_soap(db, enc) 
     db.add(m.ChatMessage(encounter_id=enc.id, role="assistant", content=flag.message))
     db.commit()
     log_action(db, user.id, "red_flag",
@@ -99,6 +100,20 @@ def _score(enc: m.Encounter, data: dict, ctx: dict) -> None:
         log.exception("triage scoring failed")
         result = triage.fallback_result("automatic scoring failed: review manually")
     triage.apply(enc, result)
+
+
+def _draft_soap(db: Session, enc: m.Encounter, ctx: dict | None = None,
+                data: dict | None = None) -> None:
+    """Save the deterministic SOAP draft. Never raises: the intake must not fail because of it.
+    A clinician can regenerate it with scripts/regen_soap.py."""
+    try:
+        ctx = ctx or load_patient_context(db, enc.patient_id)
+        if data is None:
+            row = db.get(m.ExtractedData, enc.id)
+            data = row.data if row else {}
+        soap.save_draft(db, enc, ctx, data, soap.first_user_message(db, enc.id))
+    except Exception:
+        log.exception("SOAP draft failed")
 
 
 def _save_extracted(db: Session, encounter_id: uuid.UUID, data: dict) -> None:
@@ -171,20 +186,20 @@ def submit_screening(encounter_id: uuid.UUID, body: ScreeningIn, request: Reques
 
 @router.post("/{encounter_id}/messages")
 def send_message(encounter_id: uuid.UUID, body: MessageIn, request: Request,
+                 background: BackgroundTasks,
                  user: m.User = Depends(require_roles("patient")),
                  db: Session = Depends(get_db)):
     enc = _own_encounter(db, encounter_id, user)
     _enter(user, enc)
     try:
-        # Another request may have changed the encounter while we waited for the lock
         db.refresh(enc)
-        return _process_message(db, enc, user, body.content, request)
+        return _process_message(db, enc, user, body.content, request, background)
     finally:
         guard.release(str(enc.id))
 
 
 def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
-                     request: Request):
+                     request: Request, background: BackgroundTasks):
     if enc.status == "emergency":
         return _locked_response()
     if enc.status != "intake":
@@ -256,10 +271,13 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
     _save_extracted(db, enc.id, turn.data)
     db.add(m.ChatMessage(encounter_id=enc.id, role="assistant", content=turn.reply))
     if turn.done:
-        _score(enc, turn.data, ctx)      # triage score + specialty + reasons
+        _score(enc, turn.data, ctx)                  # triage score + specialty + reasons
+        _draft_soap(db, enc, ctx, turn.data)         # deterministic SOAP, always available
         enc.status = "waiting"
     db.commit()
     if turn.done:
         log_action(db, user.id, "interview_done", f"encounter:{enc.id}", request)
+        if settings.soap_llm_polish:                 # runs after the response is sent
+            background.add_task(soap.polish_in_background, str(enc.id))
 
     return {"locked": False, "message": turn.reply, "warning": warning, "done": turn.done}
