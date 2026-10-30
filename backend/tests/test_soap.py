@@ -1,0 +1,77 @@
+import pytest
+import json
+
+from app.services import llm
+from tests.fakes import ScriptedChat
+
+from app.services import soap
+from tests.soap_cases import CTX, DATA, FIRST, enc
+
+
+def build(**kw):
+    args = dict(data=DATA, ctx=CTX, enc=enc(), first_message=FIRST)
+    args.update(kw)
+    return soap.build_template(**args)
+
+
+def test_template_structure_and_facts():
+    d = build()
+    assert set(d) >= {"S", "O", "A", "P", "flags", "meta"}
+    s = d["S"]
+    assert 'patient\'s words): "i have headache for 3 days"' in s
+    assert "headache (duration 3 days; severity 8/10)" in s
+    assert "Patient denies: fever." in s
+    assert "none reported by the patient" in s
+    assert "45-year-old male." in s and "Penicillin - Hives" in s
+    assert d["O"] == soap.O_TEXT
+    assert "No diagnosis" in d["A"] and "25/100 (normal)" in d["A"]
+    assert "Penicillin" in d["P"] and "Allergies on chart" in d["flags"][0]
+
+
+def test_not_asked_is_different_from_denied():
+    data = {k: v for k, v in DATA.items() if k != "medications_none"}
+    assert "Current medications: not collected." in build(data=data)["S"]
+    assert "none reported by the patient" in build()["S"]
+
+
+def test_nothing_is_invented_from_empty_data():
+    d = build(data={}, first_message=None, ctx={})
+    assert "Reported symptoms: none recorded." in d["S"]
+    assert "not collected" in d["S"] and "none recorded on the chart" in d["S"]
+    assert "main complaint" in d["A"]                        # listed as a gap
+    assert "No allergies recorded" in d["P"]
+
+
+def test_hard_red_flag_note():
+    e = enc(red_flag_level="hard", red_flag_type="chest_pain", red_flag_source="regex",
+            status="emergency", triage_score=100, triage_level="urgent", specialty="emergency",
+            triage_reasons=[{"factor": "red_flag", "points": 100, "detail": "chest_pain (regex)"}])
+    d = build(enc=e, data={})
+    assert "RED FLAG (hard): chest_pain" in d["A"] and "interrupted" in d["A"]
+    assert d["flags"][0].startswith("RED FLAG")
+
+
+def test_soft_red_flag_note():
+    e = enc(red_flag_level="soft", red_flag_type="breathing", red_flag_source="llm")
+    assert "Soft red flag: breathing" in build(enc=e)["A"]
+
+
+def test_phone_numbers_are_scrubbed_from_patient_words():
+    d = build(first_message="my number is 0900 123 456 and my head hurts")
+    assert "0900" not in d["S"]
+
+
+def test_garbage_input_does_not_crash():
+    d = build(data={"symptoms": "x", "pertinent_negatives": None,
+                    "current_medications": [None, "", 5], "associated_symptoms": {"a": 1}},
+              ctx={"age": "old", "allergies": "none"}, enc=enc(triage_reasons="bad"))
+    assert isinstance(d["S"], str) and isinstance(d["A"], str)
+
+
+def test_meta_keeps_what_the_auditor_needs():
+    meta = build()["meta"]
+    assert meta["source"] == "template" and "fever" in meta["negatives"]
+    assert {"headache", "3 days", "Penicillin - Hives"} <= set(meta["required"])
+    assert meta["s_head"] and "Reported symptoms" in meta["s_body"]
+
+

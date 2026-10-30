@@ -187,7 +187,9 @@ def merge_clinical(current: dict, upd: ClinicalUpdate) -> dict:
 
 def missing_items(data: dict) -> list[str]:
     """Which intake items are still unknown, in priority order."""
-    syms = data.get("symptoms") or []
+    data = data if isinstance(data, dict) else {}
+    raw = data.get("symptoms")
+    syms = [s for s in raw if isinstance(s, dict)] if isinstance(raw, list) else []
     miss = []
     if not data.get("chief_complaint") and not syms:
         miss.append("chief_complaint")
@@ -197,9 +199,10 @@ def missing_items(data: dict) -> list[str]:
         miss.append("severity")
     if not any(s.get("location") for s in syms):
         miss.append("location")
-    if not (data.get("associated_symptoms") or data.get("pertinent_negatives")):
+    if not (data.get("associated_symptoms") or data.get("pertinent_negatives")
+            or data.get("associated_none")):
         miss.append("associated")
-    if not data.get("current_medications"):
+    if not (data.get("current_medications") or data.get("medications_none")):
         miss.append("medications")
     return miss
 
