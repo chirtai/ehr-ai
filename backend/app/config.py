@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     semantic_enabled: bool = True
     semantic_soft: float = 0.50
 
-    soap_llm_polish: bool = False   # let the local LLM rewrite section S (validated, background)
+    soap_llm_polish: bool = True   # let the local LLM rewrite section S (validated, background)
 
     @property
     def THRESHOLDS(self) -> dict[str, float]:
