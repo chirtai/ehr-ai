@@ -4,12 +4,13 @@ from datetime import date, datetime
 from sqlalchemy import (
     BigInteger, Boolean, CheckConstraint, Date, DateTime,
     ForeignKey, Index, Integer, LargeBinary, String,
-    Text, Uuid, func,
+    Text, Uuid, func, UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.session import Base
+
 
 # Create a Primary Key column in UUID v4 format.
 def _uuid_pk():
@@ -17,10 +18,12 @@ def _uuid_pk():
                          primary_key=True, 
                          default=uuid.uuid4) # generate random UUID
 
+
 # Create timestamp
 def _now():
     return mapped_column(DateTime(timezone=True),
                          server_default=func.now()) # Assign timestamp using NOW() in PostgreSQL
+
 
 # Declare Patient table
 class Patient(Base):
@@ -37,6 +40,7 @@ class Patient(Base):
     phone_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = _now
 
+
 # Declare Allergy table
 class Allergy(Base):
     __tablename__ = "allergies"
@@ -48,6 +52,7 @@ class Allergy(Base):
     substance: Mapped[str] = mapped_column(String(200))
     reaction: Mapped[str | None] = mapped_column(String(300))
     severity: Mapped[str | None] = mapped_column(String(20))
+
 
 # Declare Medical History table
 class MedicalHistory(Base):
@@ -65,6 +70,7 @@ class MedicalHistory(Base):
     icd10: Mapped[str | None] = mapped_column(String(10))
     year: Mapped[int | None] = mapped_column(Integer)
 
+
 # Declare User table
 class User(Base):
     __tablename__ = "users"
@@ -80,6 +86,7 @@ class User(Base):
     patient_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("patients.id"))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = _now()
+
 
 # Declare Encounter table
 class Encounter(Base):
@@ -110,6 +117,7 @@ class Encounter(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
+
 # Declare Chat Message table
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
@@ -124,6 +132,7 @@ class ChatMessage(Base):
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = _now()
 
+
 # Declare Extrated Data table 
 class ExtractedData(Base):
     __tablename__ = "extracted_data"
@@ -133,7 +142,8 @@ class ExtractedData(Base):
     data: Mapped[dict] = mapped_column(JSONB, default=dict)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
-    
+
+
 # Declare Soap Note table
 class SoapNote(Base):
     __tablename__ = "soap_notes"
@@ -147,6 +157,7 @@ class SoapNote(Base):
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _now()
 
+
 # Declare Order table 
 class Order(Base):
     __tablename__ = "orders"
@@ -159,9 +170,12 @@ class Order(Base):
     ordered_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = _now()
 
+
 # Declare Prescription table
 class Prescription(Base):
     __tablename__ = "prescriptions"
+    __table_args__ = (CheckConstraint(
+        "allergy_status IN ('clear','conflict','not_checked')", name="ck_rx_allergy_status"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     encounter_id: Mapped[uuid.UUID] = mapped_column(
@@ -172,6 +186,13 @@ class Prescription(Base):
     duration: Mapped[str | None] = mapped_column(String(100))
     prescribed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = _now()
+    rxcui: Mapped[str | None] = mapped_column(String(20))
+    ingredients: Mapped[list | None] = mapped_column(JSONB)
+    allergy_status: Mapped[str] = mapped_column(
+        String(15), default="not_checked", server_default="not_checked")
+    allergy_warnings: Mapped[list | None] = mapped_column(JSONB)
+    override_reason: Mapped[str | None] = mapped_column(Text)
+
 
 # Declare Audit Log table 
 class AuditLog(Base):
@@ -184,3 +205,16 @@ class AuditLog(Base):
     ip: Mapped[str | None] = mapped_column(String(45))
     at: Mapped[datetime] = _now()
 
+
+class EncounterDiagnosis(Base):
+    __tablename__ = "encounter_diagnoses"
+    __table_args__ = (UniqueConstraint("encounter_id", "code", name="uq_diag_encounter_code"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    encounter_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("encounters.id", ondelete="CASCADE"), index=True)
+    system: Mapped[str] = mapped_column(String(10), default="ICD10")
+    code: Mapped[str] = mapped_column(String(12))
+    display: Mapped[str] = mapped_column(Text)          # copied from the terminology table
+    added_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = _now()

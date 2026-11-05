@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1c2430; background: #f4f6f8; }
+header { display: flex; gap: 16px; align-items: center; padding: 10px 20px; background: #0f5e4d; color: #fff; }
+header .demo { font-size: 12px; opacity: .85; flex: 1; }
+header button.link { color: #fff; }
+.emergency { background: #fff3cd; border-bottom: 1px solid #e6d28a; padding: 6px 20px; font-size: 13px; text-align: center; }
+main { max-width: 680px; margin: 0 auto; padding: 16px; }
+h2 { margin: 0 0 8px; }
+.card { background: #fff; border: 1px solid #dde3ea; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+.narrow { max-width: 340px; margin: 40px auto; display: grid; gap: 8px; }
+input[type=email], input[type=password], textarea { width: 100%; padding: 8px 10px; border: 1px solid #c4ccd6; border-radius: 8px; font: inherit; }
+textarea { resize: none; }
+button { padding: 8px 14px; border: 0; border-radius: 8px; background: #0f5e4d; color: #fff; cursor: pointer; font: inherit; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.link { background: none; text-decoration: underline; padding: 2px 4px; }
+button.secondary { background: #5c6b7c; }
+.err { color: #b3261e; }
+.hint { color: #5c6b7c; font-size: 13px; }
+label.consent { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; }
+.q { padding: 10px 0; border-bottom: 1px solid #eef1f4; }
+.q .choices { display: flex; gap: 18px; margin-top: 4px; }
+.q label { display: inline-flex; gap: 6px; align-items: center; }
+.log { height: 55vh; overflow-y: auto; background: #fff; border: 1px solid #dde3ea; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 85%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; word-wrap: break-word; }
+.msg.bot { background: #e8f3ef; align-self: flex-start; }
+.msg.me { background: #0f5e4d; color: #fff; align-self: flex-end; }
+.msg.notice { background: #fff3cd; align-self: stretch; max-width: 100%; font-size: 14px; }
+.msg.alert { background: #fdecec; border: 2px solid #b3261e; align-self: stretch; max-width: 100%; font-weight: 600; }
+.msg.error { background: #fdecec; color: #7a1410; align-self: stretch; max-width: 100%; font-size: 14px; }
+.msg.typing { color: #5c6b7c; font-style: italic; }
+.composer { display: flex; gap: 8px; margin-top: 10px; align-items: flex-end; }
+.composer textarea { flex: 1; }

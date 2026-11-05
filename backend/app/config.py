@@ -37,6 +37,10 @@ class Settings(BaseSettings):
 
     soap_llm_polish: bool = True   # let the local LLM rewrite section S (validated, background)
 
+    queue_aging_per_10min: int = 0     # extra priority points per 10 minutes waited (0 = off)
+    queue_aging_cap: int = 20          # maximum extra points from waiting
+
+    
     @property
     def THRESHOLDS(self) -> dict[str, float]:
         try:

@@ -1,16 +1,22 @@
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import redis
-from fastapi import FastAPI
-from sqlalchemy import text
+from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
 from qdrant_client import QdrantClient
+from sqlalchemy import text
 
 from app.config import settings
 from app.db.session import engine
 
-from app.api import auth, chat, patient
+from app.api import auth, chat, patient, doctor
 from app.services import semantic_flag
+
+
+FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
+STATIC_APPS = ("portal", "chat", "shared")
 
 
 @asynccontextmanager
@@ -27,7 +33,26 @@ app = FastAPI(title="Clinical EHR and AI Triage",  lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(patient.router)
 app.include_router(chat.router)
+app.include_router(doctor.router)
 
+
+@app.middleware("http")
+async def frontend_security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    if request.url.path.startswith(tuple("/" + n for n in STATIC_APPS)):
+        # Only our own scripts and styles may run: a second line of defence against XSS
+        resp.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+for _name in STATIC_APPS:       # mounted only if the folder exists, so a missing one cannot crash startup
+    _folder = FRONTEND / _name
+    if _folder.is_dir():
+        app.mount(f"/{_name}", StaticFiles(directory=_folder, html=True), name=_name)
+
+        
 @app.get("/health")
 def health():
     status = {}
