@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text, update
 from sqlalchemy.orm import Session
@@ -13,7 +13,7 @@ from app.crypto import decrypt_text
 from app.db import models as m
 from app.db.session import get_db
 from app.deps import require_roles
-from app.services import clinical, soap, terminology
+from app.services import clinical, soap, terminology, vector
 from app.services.audit import log_action
 from app.services.context import _age
 
@@ -355,7 +355,7 @@ class SignIn(BaseModel):
 
 
 @router.post("/encounters/{encounter_id}/sign")
-def sign(encounter_id: uuid.UUID, body: SignIn, request: Request,
+def sign(encounter_id: uuid.UUID, body: SignIn, request: Request, background: BackgroundTasks,
          user: m.User = Depends(doctor_only), db: Session = Depends(get_db)):
     if not body.confirm:
         raise HTTPException(422, detail={"problems": ["Please confirm that you reviewed the case"]})
@@ -376,5 +376,6 @@ def sign(encounter_id: uuid.UUID, body: SignIn, request: Request,
     enc.status = "done"
     db.commit()
     log_action(db, user.id, "sign", f"encounter:{enc.id}", request)
-    # Step 9 hooks in here: index the signed note into the vector database
+    if settings.vector_index_on_sign:     # after the response is sent; a failure never undoes the signature
+        background.add_task(vector.index_in_background, str(enc.id))
     return {"signed": True}

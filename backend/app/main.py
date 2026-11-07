@@ -11,7 +11,7 @@ from sqlalchemy import text
 from app.config import settings
 from app.db.session import engine
 
-from app.api import auth, chat, patient, doctor
+from app.api import auth, chat, patient, doctor, search
 from app.services import semantic_flag
 
 
@@ -34,6 +34,7 @@ app.include_router(auth.router)
 app.include_router(patient.router)
 app.include_router(chat.router)
 app.include_router(doctor.router)
+app.include_router(search.router)
 
 
 @app.middleware("http")

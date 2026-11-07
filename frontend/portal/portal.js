@@ -54,7 +54,8 @@ async function showQueue() {
   const info = h("span", { class: "hint" });
   const sel = h("select", { onchange: () => load() }, h("option", { value: "" }, "All specialties"),
     SPECIALTIES.map((s) => h("option", { value: s }, s)));
-  fill(app, h("h2", {}, "Waiting list"), h("div", { class: "bar" }, sel, info),
+  fill(app, h("h2", {}, "Waiting list"),
+    h("div", { class: "bar" }, sel, h("button", { class: "secondary", onclick: () => { location.hash = "search"; } }, "Search past cases"), info),
     h("table", {}, h("thead", {}, h("tr", {},
       ["Score", "Level", "Red flag", "Specialty", "Patient", "Waiting", "Status", "Why", ""].map((t) => h("th", {}, t)))), body));
 
@@ -240,9 +241,48 @@ async function showCase(id, keep) {
       h("div", {}, patientBox, extractedBox, transcriptBox)));
 }
 
+
+/* ---------------- search past cases ---------------- */
+function ageText(band) {
+  if (band === null || band === undefined) return "";
+  return band >= 90 ? "age 90+" : "age " + band + "-" + (band + 4);
+}
+
+async function showSearch() {
+  clearInterval(timer);
+  const back = h("button", { class: "link", onclick: () => { location.hash = ""; } }, "← Queue");
+  const q = h("input", { placeholder: "e.g. male patients over 50 with an adverse reaction to amoxicillin" });
+  const info = h("p", { class: "hint" });
+  const out = h("div");
+  const hit = (x) => h("section", {},
+    h("div", { class: "bar" }, h("span", { class: "badge normal" }, "score " + x.score),
+      [ageText(x.age_band), x.sex, x.specialty, (x.icd10 || []).join(", ")].filter(Boolean).join(" · ")),
+    h("p", {}, x.snippet || ""),
+    h("p", { class: "hint" }, "Drugs: " + ((x.drugs || []).join(", ") || "none")),
+    h("button", { onclick: () => { location.hash = "case/" + x.encounter_id; } }, "Open case"));
+  const go = async () => {
+    const text = q.value.trim();
+    if (text.length < 3) { info.textContent = "Type at least 3 characters."; return; }
+    info.textContent = "Searching…";
+    fill(out);
+    const r = await api("/doctor/search?q=" + encodeURIComponent(text) + "&limit=10");
+    if (!r.ok) { info.textContent = errText(r); return; }
+    const parts = Object.entries(r.data.filters).map(([k, v]) => k + ": " + (Array.isArray(v) ? v.join(", ") : v));
+    info.textContent = r.data.results.length + " result(s). Interpreted as: " +
+      (parts.length ? parts.join(" · ") : "no filters (meaning only)");
+    fill(out, r.data.results.length ? r.data.results.map(hit) : h("p", { class: "hint" }, "No matching signed cases."));
+  };
+  q.addEventListener("keydown", (ev) => { if (ev.key === "Enter") go(); });
+  fill(app, back, h("h2", {}, "Search past cases"), h("div", { class: "bar" }, q, h("button", { onclick: go }, "Search")),
+    h("p", { class: "hint" }, "Searches anonymised notes of signed cases. Ages are matched in 5-year bands. Opening a case is logged."),
+    info, out);
+  q.focus();
+}
+
 /* ---------------- routing ---------------- */
 function route() {
   if (!token) return showLogin();
+  if (location.hash === "#search") return showSearch();
   const mt = location.hash.match(/^#case\/([0-9a-f-]{36})$/i);
   if (mt) showCase(mt[1]); else showQueue();
 }

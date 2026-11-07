@@ -40,6 +40,13 @@ class Settings(BaseSettings):
     queue_aging_per_10min: int = 0     # extra priority points per 10 minutes waited (0 = off)
     queue_aging_cap: int = 20          # maximum extra points from waiting
 
+    search_embed_model: str = ""      # empty = reuse EMBED_MODEL
+    search_query_prefix: str = ""     # some models (e5, bge) want different prefixes
+    search_doc_prefix: str = ""
+    qdrant_collection: str = "clinical_notes"
+    vector_index_on_sign: bool = True
+    search_min_score: float = 0.0     # 0 = off; calibrate before using
+    search_llm_parse: bool = False    # let the local LLM fill gaps in query parsing
     
     @property
     def THRESHOLDS(self) -> dict[str, float]:

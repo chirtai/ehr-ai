@@ -156,6 +156,7 @@ class SoapNote(Base):
     verified_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _now()
+    indexed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 # Declare Order table 
