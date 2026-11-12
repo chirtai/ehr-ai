@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
+
 class Settings(BaseSettings):
     postgres_user: str
     postgres_password: str
@@ -47,6 +48,15 @@ class Settings(BaseSettings):
     vector_index_on_sign: bool = True
     search_min_score: float = 0.0     # 0 = off; calibrate before using
     search_llm_parse: bool = False    # let the local LLM fill gaps in query parsing
+
+    backup_dir: str = "../backups"
+    backup_key: str = ""
+    backup_keep: int = 14
+    backup_mode: str = "docker"          # docker | local
+    research_salt: str = ""
+    research_k: int = 5
+    abandon_after_hours: int = 6
+
     
     @property
     def THRESHOLDS(self) -> dict[str, float]:

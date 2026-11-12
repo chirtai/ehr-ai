@@ -93,7 +93,7 @@ class Encounter(Base):
     __tablename__ = "encounters"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('intake','emergency','waiting','in_exam','done')",
+            "status IN ('intake','emergency','waiting','in_exam','done','abandoned')",
             name="ck_encounters_status"),
         Index("ix_encounters_queue", "status", "triage_score"),
         CheckConstraint("red_flag_level IN ('hard','soft')", name="ck_encounters_flag_level"),

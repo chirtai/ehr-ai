@@ -1,0 +1,27 @@
+# NOT TESTED by the author. Use it together with the main file:
+#   docker compose -f docker-compose.yml -f docker-compose.airflow.yml up -d --build airflow
+services:
+  airflow:
+    build: ./airflow
+    env_file: .env
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      POSTGRES_HOST: postgres           # inside Docker the services are reached by name, not localhost
+      POSTGRES_PORT: "5432"
+      QDRANT_URL: http://qdrant:6333
+      REDIS_URL: redis://redis:6379/0
+      BACKUP_MODE: local                # pg_dump is installed inside this image
+      BACKUP_DIR: /backups
+    command: standalone                 # one container with everything: fine for a demo
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./backend:/opt/backend:ro
+      - ./backups:/backups
+      - hf_cache:/home/airflow/.cache   # the embedding model is downloaded once
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  hf_cache:

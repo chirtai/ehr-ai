@@ -1,0 +1,8 @@
+sqlalchemy
+psycopg2-binary
+pydantic
+pydantic-settings
+cryptography
+qdrant-client
+numpy
+sentence-transformers
