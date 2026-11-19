@@ -39,69 +39,6 @@ class Sink:
                 self.buf[t] = []
 
 
-# ---------------- RxNorm (RRF files) ----------------
-RX_TTY = {"IN", "PIN", "MIN", "BN", "SCD", "SBD", "SY"}     # SY = synonym
-RX_REL = {"has_ingredient", "has_precise_ingredient", "tradename_of"}
-
-
-def load_rxnorm(sink, folder):
-    conso = next(Path(folder).rglob("RXNCONSO.RRF"))
-    rel = next(Path(folder).rglob("RXNREL.RRF"))
-    seen = set()
-    with conso.open(encoding="utf-8") as f:
-        for line in f:
-            p = line.split("|")
-            rxcui, lat, sab, tty, string, suppress = p[0], p[1], p[11], p[12], p[14], p[16]
-            if sab != "RXNORM" or lat != "ENG" or suppress != "N" or tty not in RX_TTY:
-                continue
-            sink.add("term", ("RXNORM", rxcui, string, norm_term(string), tty))
-            if tty != "SY" and rxcui not in seen:
-                seen.add(rxcui)
-                sink.add("concept", ("RXNORM", rxcui, string, tty))
-    with rel.open(encoding="utf-8") as f:
-        for line in f:
-            p = line.split("|")
-            if p[10] != "RXNORM" or p[7] not in RX_REL:      # SAB, RELA
-                continue
-            if p[0] in seen and p[4] in seen:                # RXCUI1, RXCUI2
-                sink.add("relation", ("RXNORM", p[0], p[7], p[4]))
-
-
-# ---------------- SNOMED CT (RF2 Snapshot files, tab-separated) ----------------
-FSN, SYN, ISA = "900000000000003007", "900000000000013009", "116680003"
-KEEP_TAGS = {"finding", "disorder", "procedure", "substance", "medicinal product", "product"}
-
-
-def _tsv(path):
-    with path.open(encoding="utf-8") as f:
-        next(f)                                              # header
-        for line in f:
-            yield line.rstrip("\r\n").split("\t")
-
-
-def load_snomed(sink, folder):
-    root = Path(folder)
-    concept_f = next(root.rglob("sct2_Concept_Snapshot*.txt"))
-    desc_f = next(root.rglob("sct2_Description_Snapshot-en*.txt"))
-    rel_f = next(root.rglob("sct2_Relationship_Snapshot*.txt"))
-
-    active = {r[0] for r in _tsv(concept_f) if r[2] == "1"}
-    tags = {}                                                # concept id -> semantic tag
-    for r in _tsv(desc_f):                                   # pass 1: FSN gives the tag
-        if r[2] == "1" and r[6] == FSN and r[4] in active:
-            m = re.search(r"\(([^()]+)\)\s*$", r[7])
-            if m and m.group(1) in KEEP_TAGS:
-                tags[r[4]] = m.group(1)
-                sink.add("concept", ("SNOMED", r[4], _TAG.sub("", r[7]), m.group(1)))
-    for r in _tsv(desc_f):                                   # pass 2: all terms
-        if r[2] == "1" and r[6] in (FSN, SYN) and r[4] in tags:
-            sink.add("term", ("SNOMED", r[4], r[7], norm_term(r[7], strip_tag=True),
-                              "fsn" if r[6] == FSN else "synonym"))
-    for r in _tsv(rel_f):                                    # is-a hierarchy only
-        if r[2] == "1" and r[7] == ISA and r[4] in tags and r[5] in tags:
-            sink.add("relation", ("SNOMED", r[4], "is_a", r[5]))
-
-
 # ---------------- ICD-10 ----------------
 def load_icd_claml(sink, xml_path, system="ICD10"):
     classes, modifiers, mod_classes = parse_claml(xml_path)
@@ -142,16 +79,14 @@ def load_chv(sink, path, stop_path=None, incorrect_path=None):
 
 def main():
     kind, path = sys.argv[1], sys.argv[2]
-    system = {"rxnorm": "RXNORM", "snomed": "SNOMED", "icd10": "ICD10", "chv": "CHV"}[kind]
+    system = {"icd10": "ICD10", "chv": "CHV"}[kind]
     raw = engine.raw_connection()
     try:
         cur = raw.cursor()
         for t in ("relation", "term", "concept"):            # idempotent: reload replaces
             cur.execute(f"DELETE FROM terminology.{t} WHERE system = %s", (system,))
         sink = Sink(raw)
-        {"rxnorm": lambda: load_rxnorm(sink, path),
-         "snomed": lambda: load_snomed(sink, path),
-         "icd10": lambda: load_icd_claml(sink, path),
+        {"icd10": lambda: load_icd_claml(sink, path),
          "chv": lambda: load_chv(sink, path,
                                  sys.argv[3] if len(sys.argv) > 3 else None,
                                  sys.argv[4] if len(sys.argv) > 4 else None)}[kind]()

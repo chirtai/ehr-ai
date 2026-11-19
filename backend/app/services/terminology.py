@@ -56,36 +56,39 @@ def link(db: Session, raw: str, system: str, tags: tuple[str, ...] | None = None
 
 
 # ---------------- RxNorm: from a drug to its active ingredient(s) ----------------
-_ING = ("IN", "PIN", "MIN")
-_REL = ["has_ingredient", "has_precise_ingredient", "tradename_of"]
-
-
-def _neighbors(db: Session, codes: list[str]):
-    """Concepts linked to any of `codes`, following the relation in either direction."""
-    return db.execute(text("""
-        SELECT c.code, c.display, c.tag FROM terminology.relation r
-        JOIN terminology.concept c ON c.system = 'RXNORM'
-         AND c.code = CASE WHEN r.source_code = ANY(:x) THEN r.target_code ELSE r.source_code END
-        WHERE r.system = 'RXNORM' AND r.rel = ANY(:rel)
-          AND (r.source_code = ANY(:x) OR r.target_code = ANY(:x))"""),
-        {"x": codes, "rel": _REL}).all()
+# Edges are stored subject -> object (see scripts/load_rxnorm.py). Walking ONLY in that direction
+# goes drug -> component -> ingredient and can never climb from an ingredient back up to products
+# (which would pull in every combination drug that contains it).
+_WALK_RELS = ["consists_of", "has_ingredient", "has_ingredients", "has_precise_ingredient",
+              "tradename_of", "form_of", "has_part"]
+_MAX_DEPTH = 4
 
 
 def ingredients_of(db: Session, rxcui: str) -> list[tuple[str, str]]:
-    """Active ingredient(s) of a drug or brand as (code, name). Never expands from an
-    ingredient itself (that would pull in combination partners)."""
+    """Active ingredient(s) of a drug, brand or component as (code, name). Typical paths:
+    SCD -> SCDC -> IN, SBD -> SCD -> SCDC -> IN, BN -> IN, MIN -> IN, PIN -> IN."""
     own = db.execute(text("SELECT code, display, tag FROM terminology.concept "
                           "WHERE system='RXNORM' AND code=:c"), {"c": rxcui}).first()
     if own is None:
         return []
-    if own.tag in _ING:
+    if own.tag == "IN":
         return [(own.code, own.display)]
-    hop1 = _neighbors(db, [rxcui])
-    found = {(r.code, r.display) for r in hop1 if r.tag in _ING}
-    if not found:                                    # brand -> generic drug -> ingredient
-        mids = [r.code for r in hop1 if r.tag in ("SCD", "BN")]
-        if mids:
-            found = {(r.code, r.display) for r in _neighbors(db, mids) if r.tag in _ING}
+    frontier, seen, found = [rxcui], {rxcui}, set()
+    for _ in range(_MAX_DEPTH):
+        rows = db.execute(text("""
+            SELECT c.code, c.display, c.tag FROM terminology.relation r
+            JOIN terminology.concept c ON c.system = 'RXNORM' AND c.code = r.target_code
+            WHERE r.system = 'RXNORM' AND r.rel = ANY(:rel) AND r.source_code = ANY(:src)"""),
+            {"rel": _WALK_RELS, "src": frontier}).all()
+        frontier = []
+        for r in rows:
+            if r.tag == "IN":
+                found.add((r.code, r.display))
+            elif r.code not in seen:
+                seen.add(r.code)
+                frontier.append(r.code)
+        if not frontier:
+            break
     return sorted(found)
 
 
