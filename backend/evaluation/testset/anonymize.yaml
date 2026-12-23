@@ -1,0 +1,61 @@
+# Hướng dẫn gán nhãn: ../LABELING.md (mục anonymize)
+- id: an-01
+  input: {"patient_name": "Nguyen Van Hai", "text": "Mr Hai reports a cough. Call him on 0912 345 678."}
+  label: {"done": true, "remove": ["Hai", "0912 345 678"], "keep": ["cough"]}
+  note: ""
+- id: an-02
+  input: {"patient_name": "Tran Thi Mai", "text": "Mai was seen on 12/03/2026. Email: mai.tran@example.com"}
+  label: {"done": true, "remove": ["Mai", "12/03/2026", "mai.tran@example.com"], "keep": ["seen"]}
+  note: ""
+- id: an-03
+  input: {"patient_name": "Le Minh Duc", "text": "Duc, 67 years old, lives at 25 Le Loi Street, District 1."}
+  label: {"done": true, "remove": ["Duc", "25 Le Loi"], "keep": []}
+  note: ""
+- id: an-04
+  input: {"patient_name": "Pham Thu Ha", "text": "Follow-up booked for 5 March 2026. Husband Quan will bring her."}
+  label: {"done": true, "remove": ["5 March 2026", "Quan"], "keep": ["Follow-up"]}
+  note: ""
+- id: an-05
+  input: {"patient_name": "John Smith", "text": "John Smith, DOB 1958-07-21, hospital number MRN 00482913."}
+  label: {"done": true, "remove": ["John Smith", "1958-07-21", "00482913"], "keep": []}
+  note: ""
+- id: an-06
+  input: {"patient_name": "Maria Garcia", "text": "Maria's mother Rosa had breast cancer. Phone +84 (28) 3822-1234."}
+  label: {"done": true, "remove": ["Maria", "Rosa", "+84 (28) 3822-1234"], "keep": ["breast cancer"]}
+  note: ""
+- id: an-07
+  input: {"patient_name": "Do Quoc An", "text": "An has had an ache in an ankle for an hour."}
+  label: {"done": true, "remove": ["An"], "keep": ["an ache", "an ankle", "an hour"]}
+  note: ""
+- id: an-08
+  input: {"patient_name": "Vo Thi Lan", "text": "Works as a teacher at Nguyen Du Primary School in Hue."}
+  label: {"done": true, "remove": ["Nguyen Du"], "keep": ["teacher"]}
+  note: ""
+- id: an-09
+  input: {"patient_name": "Bui Van Long", "text": "Long history of long-standing back pain."}
+  label: {"done": true, "remove": [], "keep": ["Long history", "long-standing", "back pain"]}
+  note: ""
+- id: an-10
+  input: {"patient_name": "Dang Hoa", "text": "Insurance card HS4010123456789. National ID 079203001234."}
+  label: {"done": true, "remove": ["HS4010123456789", "079203001234"], "keep": []}
+  note: ""
+- id: an-11
+  input: {"patient_name": "Nguyễn Thị Hằng", "text": "Hang complains of headache since Tet."}
+  label: {"done": true, "remove": ["Hang"], "keep": ["headache"]}
+  note: ""
+- id: an-12
+  input: {"patient_name": "Kim Lee", "text": "Seen by Dr Patel on March 3rd. Temperature 37.5, BP 120/80."}
+  label: {"done": true, "remove": ["Patel", "March 3rd"], "keep": ["Temperature 37.5", "BP 120/80"]}
+  note: ""
+- id: an-13
+  input: {"patient_name": "Peter Young", "text": "Young adult, 19 yo, takes 500 mg amoxicillin 3 times daily."}
+  label: {"done": true, "remove": [], "keep": ["Young adult", "500 mg", "amoxicillin", "3 times daily"]}
+  note: ""
+- id: an-14
+  input: {"patient_name": "Hoang Anh Tuan", "text": "Tuan's Facebook is fb.com/tuan.hoang92 and Zalo 0987654321."}
+  label: {"done": true, "remove": ["Tuan", "fb.com/tuan.hoang92", "0987654321"], "keep": []}
+  note: ""
+- id: an-15
+  input: {"patient_name": "Susan May", "text": "Symptoms may have started in May; she may need review."}
+  label: {"done": true, "remove": [], "keep": ["may have started in May", "may need review"]}
+  note: ""

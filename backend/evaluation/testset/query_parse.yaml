@@ -1,0 +1,81 @@
+# Hướng dẫn gán nhãn: ../LABELING.md (mục query_parse)
+- id: qp-01
+  input: {"q": "female patients over 60 with cough"}
+  label: {"done": true, "sex": "F", "min_age": 61, "max_age": null, "icd10": [], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-02
+  input: {"q": "men aged 20 to 35 with back pain"}
+  label: {"done": true, "sex": "M", "min_age": 20, "max_age": 35, "icd10": [], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-03
+  input: {"q": "children under 12 with ear infection"}
+  label: {"done": true, "sex": null, "min_age": null, "max_age": 11, "icd10": [], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-04
+  input: {"q": "patients older than 75 on metformin"}
+  label: {"done": true, "sex": null, "min_age": 76, "max_age": null, "icd10": [], "drugs": ["metformin"], "specialty": null}
+  note: ""
+- id: qp-05
+  input: {"q": "women between 30 and 45 with migraine"}
+  label: {"done": true, "sex": "F", "min_age": 30, "max_age": 45, "icd10": [], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-06
+  input: {"q": "cases of gastritis after taking Brufen"}
+  label: {"done": true, "sex": null, "min_age": null, "max_age": null, "icd10": [], "drugs": ["ibuprofen"], "specialty": null}
+  note: ""
+- id: qp-07
+  input: {"q": "males at least 50 with chest pain and aspirin"}
+  label: {"done": true, "sex": "M", "min_age": 50, "max_age": null, "icd10": [], "drugs": ["aspirin"], "specialty": null}
+  note: ""
+- id: qp-08
+  input: {"q": "anyone allergic to penicillin"}
+  label: {"done": true, "sex": null, "min_age": null, "max_age": null, "icd10": [], "drugs": ["penicillin"], "specialty": null}
+  note: ""
+- id: qp-09
+  input: {"q": "rash from Augmentin in young women"}
+  label: {"done": true, "sex": "F", "min_age": null, "max_age": null, "icd10": [], "drugs": ["amoxicillin"], "specialty": null}
+  note: ""
+- id: qp-10
+  input: {"q": "notes coded J45.9"}
+  label: {"done": true, "sex": null, "min_age": null, "max_age": null, "icd10": ["J45.9"], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-11
+  input: {"q": "I25 patients who are male and older than 65"}
+  label: {"done": true, "sex": "M", "min_age": 66, "max_age": null, "icd10": ["I25"], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-12
+  input: {"q": "respiratory cases no older than 40"}
+  label: {"done": true, "sex": null, "min_age": null, "max_age": 40, "icd10": [], "drugs": [], "specialty": "respiratory"}
+  note: ""
+- id: qp-13
+  input: {"q": "70 year old woman with dizziness"}
+  label: {"done": true, "sex": "F", "min_age": 70, "max_age": 70, "icd10": [], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-14
+  input: {"q": "patients treated with more than 1000 mg of paracetamol per day"}
+  label: {"done": true, "sex": null, "min_age": null, "max_age": null, "icd10": [], "drugs": ["paracetamol"], "specialty": null}
+  note: ""
+- id: qp-15
+  input: {"q": "cough lasting over 3 weeks in smokers"}
+  label: {"done": true, "sex": null, "min_age": null, "max_age": null, "icd10": [], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-16
+  input: {"q": "adults in their forties with diabetes"}
+  label: {"done": true, "sex": null, "min_age": 40, "max_age": 49, "icd10": [], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-17
+  input: {"q": "heart patients without aspirin"}
+  label: {"done": true, "sex": null, "min_age": null, "max_age": null, "icd10": [], "drugs": [], "specialty": "cardiology"}
+  note: ""
+- id: qp-18
+  input: {"q": "vitamin B12 deficiency in elderly men"}
+  label: {"done": true, "sex": "M", "min_age": null, "max_age": null, "icd10": [], "drugs": [], "specialty": null}
+  note: ""
+- id: qp-19
+  input: {"q": "mental health visits by girls aged 16"}
+  label: {"done": true, "sex": "F", "min_age": 16, "max_age": 16, "icd10": [], "drugs": [], "specialty": "mental_health"}
+  note: ""
+- id: qp-20
+  input: {"q": "gentlemen and ladies prescribed cipro for urine infection"}
+  label: {"done": true, "sex": null, "min_age": null, "max_age": null, "icd10": [], "drugs": ["ciprofloxacin"], "specialty": null}
+  note: ""

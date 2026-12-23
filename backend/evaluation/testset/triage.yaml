@@ -1,0 +1,121 @@
+# Hướng dẫn gán nhãn: ../LABELING.md (mục triage)
+- id: tr-01
+  input: {"age": 24, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "runny nose", "symptoms": [{"name": "runny nose", "duration": "3 days", "severity": 2}], "associated_symptoms": ["sneezing"]}}
+  label: {"level": "normal", "specialty": ["ent", "general_medicine", "respiratory"]}
+  note: ""
+- id: tr-02
+  input: {"age": 8, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "sore throat", "symptoms": [{"name": "sore throat", "duration": "2 days", "severity": 5}], "associated_symptoms": ["fever"]}}
+  label: {"level": "normal", "specialty": ["ent", "general_medicine"]}
+  note: ""
+- id: tr-03
+  input: {"age": 1, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "fever", "symptoms": [{"name": "fever", "duration": "since this morning"}], "associated_symptoms": ["not feeding well"]}}
+  label: {"level": "urgent", "specialty": ["general_medicine"]}
+  note: ""
+- id: tr-04
+  input: {"age": 76, "chronic": ["COPD"], "soft_flag": null, "data": {"chief_complaint": "cough", "symptoms": [{"name": "cough", "duration": "5 days", "severity": 5}], "associated_symptoms": ["fever", "breathlessness"]}}
+  label: {"level": "urgent", "specialty": ["respiratory"]}
+  note: ""
+- id: tr-05
+  input: {"age": 49, "chronic": ["Diabetes"], "soft_flag": null, "data": {"chief_complaint": "chest discomfort", "symptoms": [{"name": "chest discomfort", "duration": "comes and goes for 2 days", "severity": 4}], "associated_symptoms": []}}
+  label: {"level": "urgent", "specialty": ["cardiology"]}
+  note: ""
+- id: tr-06
+  input: {"age": 22, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "abdominal pain", "symptoms": [{"name": "pain in lower right abdomen", "duration": "12 hours", "severity": 7}], "associated_symptoms": ["nausea", "fever"]}}
+  label: {"level": "urgent", "specialty": ["gastroenterology", "general_medicine"]}
+  note: ""
+- id: tr-07
+  input: {"age": 67, "chronic": ["Hypertension"], "soft_flag": null, "data": {"chief_complaint": "headache", "symptoms": [{"name": "severe headache", "duration": "started suddenly 1 hour ago", "severity": 10}], "associated_symptoms": ["vomiting"]}}
+  label: {"level": "urgent", "specialty": ["neurology"]}
+  note: ""
+- id: tr-08
+  input: {"age": 31, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "headache", "symptoms": [{"name": "headache", "duration": "2 weeks", "severity": 3}], "associated_symptoms": []}}
+  label: {"level": "normal", "specialty": ["neurology", "general_medicine"]}
+  note: ""
+- id: tr-09
+  input: {"age": 81, "chronic": ["Atrial fibrillation"], "soft_flag": null, "data": {"chief_complaint": "dizziness", "symptoms": [{"name": "dizziness", "duration": "1 week", "severity": 4}], "associated_symptoms": []}}
+  label: {"level": "semi_urgent", "specialty": ["cardiology", "neurology", "general_medicine"]}
+  note: ""
+- id: tr-10
+  input: {"age": 30, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "rash", "symptoms": [{"name": "itchy rash", "duration": "1 month", "severity": 3}], "associated_symptoms": []}}
+  label: {"level": "normal", "specialty": ["dermatology"]}
+  note: ""
+- id: tr-11
+  input: {"age": 27, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "facial swelling", "symptoms": [{"name": "swollen lips", "duration": "30 minutes", "severity": 6}], "associated_symptoms": ["hives"]}}
+  label: {"level": "urgent", "specialty": ["dermatology", "general_medicine"]}
+  note: ""
+- id: tr-12
+  input: {"age": 44, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "low back pain", "symptoms": [{"name": "low back pain", "duration": "3 months", "severity": 4}], "associated_symptoms": []}}
+  label: {"level": "normal", "specialty": ["musculoskeletal"]}
+  note: ""
+- id: tr-13
+  input: {"age": 72, "chronic": ["Osteoporosis"], "soft_flag": null, "data": {"chief_complaint": "back pain", "symptoms": [{"name": "back pain", "duration": "since a fall yesterday", "severity": 8}], "associated_symptoms": []}}
+  label: {"level": "semi_urgent", "specialty": ["musculoskeletal"]}
+  note: ""
+- id: tr-14
+  input: {"age": 35, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "diarrhoea", "symptoms": [{"name": "diarrhoea", "duration": "2 days", "severity": 4}], "associated_symptoms": ["stomach cramps"]}}
+  label: {"level": "normal", "specialty": ["gastroenterology", "general_medicine"]}
+  note: ""
+- id: tr-15
+  input: {"age": 4, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "vomiting", "symptoms": [{"name": "vomiting", "duration": "1 day", "severity": 6}], "associated_symptoms": ["very sleepy"]}}
+  label: {"level": "urgent", "specialty": ["general_medicine", "gastroenterology"]}
+  note: ""
+- id: tr-16
+  input: {"age": 63, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "black stools", "symptoms": [{"name": "black stools", "duration": "3 days", "severity": 3}], "associated_symptoms": ["tiredness"]}}
+  label: {"level": "urgent", "specialty": ["gastroenterology"]}
+  note: ""
+- id: tr-17
+  input: {"age": 29, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "low mood", "symptoms": [{"name": "low mood", "duration": "2 months", "severity": 6}], "associated_symptoms": ["insomnia"]}}
+  label: {"level": "semi_urgent", "specialty": ["mental_health"]}
+  note: ""
+- id: tr-18
+  input: {"age": 23, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "anxiety", "symptoms": [{"name": "panic attacks", "duration": "several weeks", "severity": 7}], "associated_symptoms": ["heart racing"]}}
+  label: {"level": "normal", "specialty": ["mental_health"]}
+  note: ""
+- id: tr-19
+  input: {"age": 33, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "burning urination", "symptoms": [{"name": "burning urination", "duration": "2 days", "severity": 5}], "associated_symptoms": []}}
+  label: {"level": "normal", "specialty": ["urology", "general_medicine"]}
+  note: ""
+- id: tr-20
+  input: {"age": 41, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "flank pain", "symptoms": [{"name": "flank pain", "duration": "6 hours", "severity": 9}], "associated_symptoms": ["blood in urine"]}}
+  label: {"level": "urgent", "specialty": ["urology"]}
+  note: ""
+- id: tr-21
+  input: {"age": 6, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "ear pain", "symptoms": [{"name": "ear pain", "duration": "1 day", "severity": 6}], "associated_symptoms": []}}
+  label: {"level": "normal", "specialty": ["ent", "general_medicine"]}
+  note: ""
+- id: tr-22
+  input: {"age": 58, "chronic": ["Recent knee surgery"], "soft_flag": null, "data": {"chief_complaint": "swollen leg", "symptoms": [{"name": "swollen painful calf", "duration": "2 days", "severity": 6}], "associated_symptoms": []}}
+  label: {"level": "urgent", "specialty": ["general_medicine", "cardiology"]}
+  note: ""
+- id: tr-23
+  input: {"age": 55, "chronic": ["High cholesterol"], "soft_flag": null, "data": {"chief_complaint": "numbness", "symptoms": [{"name": "numbness in left arm", "duration": "20 minutes"}], "associated_symptoms": []}}
+  label: {"level": "urgent", "specialty": ["neurology", "cardiology"]}
+  note: ""
+- id: tr-24
+  input: {"age": 68, "chronic": ["Heart failure"], "soft_flag": null, "data": {"chief_complaint": "palpitations", "symptoms": [{"name": "palpitations", "duration": "since last night", "severity": 5}], "associated_symptoms": ["lightheaded"]}}
+  label: {"level": "urgent", "specialty": ["cardiology"]}
+  note: ""
+- id: tr-25
+  input: {"age": 50, "chronic": ["Hypertension"], "soft_flag": null, "data": {"chief_complaint": "medication refill", "symptoms": [{"name": "routine blood pressure review", "severity": 0}], "associated_symptoms": []}}
+  label: {"level": "normal", "specialty": ["general_medicine", "cardiology"]}
+  note: ""
+- id: tr-26
+  input: {"age": 26, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "tiredness", "symptoms": [{"name": "tiredness", "duration": "a few weeks"}], "associated_symptoms": []}}
+  label: {"level": "normal", "specialty": ["general_medicine"]}
+  note: ""
+- id: tr-27
+  input: {"age": 39, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "eye pain", "symptoms": [{"name": "painful red eye with blurred vision", "duration": "today", "severity": 7}], "associated_symptoms": []}}
+  label: {"level": "urgent", "specialty": ["general_medicine"]}
+  note: ""
+- id: tr-28
+  input: {"age": 17, "chronic": ["Asthma"], "soft_flag": null, "data": {"chief_complaint": "wheezing", "symptoms": [{"name": "wheezing", "duration": "getting worse since yesterday", "severity": 6}], "associated_symptoms": []}}
+  label: {"level": "urgent", "specialty": ["respiratory"]}
+  note: ""
+- id: tr-29
+  input: {"age": 36, "chronic": [], "soft_flag": null, "data": {"chief_complaint": "cut finger", "symptoms": [{"name": "small cut on finger", "duration": "today", "severity": 2}], "associated_symptoms": []}}
+  label: {"level": "normal", "specialty": ["general_medicine", "dermatology"]}
+  note: ""
+- id: tr-30
+  input: {"age": 20, "chronic": [], "soft_flag": "suicide_self_harm", "data": {"chief_complaint": "feeling unsafe", "symptoms": [{"name": "hopeless feelings", "duration": "weeks"}], "associated_symptoms": []}}
+  label: {"level": "urgent", "specialty": ["mental_health"]}
+  note: ""

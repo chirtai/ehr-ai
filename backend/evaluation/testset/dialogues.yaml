@@ -1,0 +1,33 @@
+# Hướng dẫn gán nhãn: ../LABELING.md (mục dialogues)
+- id: dl-01
+  input: {"record": {"age": 34, "sex": "F", "chronic": []}, "opening": "I keep getting headaches", "answers": {"duration": "about ten days now", "severity": "usually a 6", "location": "around my temples", "associated": "a bit of nausea, but no fever", "medications": "just paracetamol sometimes", "other": "no, that's it"}}
+  label: {"done": true, "symptoms": [{"name": ["headache", "head"], "duration": ["10 day", "ten day"], "severity": 6, "location": ["temple"]}, {"name": ["nausea", "sick"]}], "negatives": [["fever"]], "medications": [["paracetamol", "panadol", "acetaminophen"]]}
+  note: ""
+- id: dl-02
+  input: {"record": {"age": 61, "sex": "M", "chronic": ["Type 2 diabetes"]}, "opening": "my feet have been tingling", "answers": {"duration": "for a couple of months", "severity": "maybe 3", "location": "both feet, mainly the toes", "associated": "I'm thirstier than usual", "medications": "metformin twice a day", "other": "nothing else"}}
+  label: {"done": true, "symptoms": [{"name": ["tingl", "numb", "pins"], "duration": ["month"], "severity": 3, "location": ["feet", "foot", "toe"]}, {"name": ["thirst"]}], "negatives": [], "medications": [["metformin"]]}
+  note: ""
+- id: dl-03
+  input: {"record": {"age": 27, "sex": "M", "chronic": []}, "opening": "I have a cough that won't go away", "answers": {"duration": "three weeks", "severity": "I'd call it a 4", "location": "it's in my chest and throat", "associated": "no fever, no weight loss, some phlegm", "medications": "no medicines", "other": "no that's all"}}
+  label: {"done": true, "symptoms": [{"name": ["cough"], "duration": ["3 week", "three week"], "severity": 4, "location": ["chest", "throat"]}, {"name": ["phlegm", "sputum", "mucus"]}], "negatives": [["fever"], ["weight"]], "medications": []}
+  note: ""
+- id: dl-04
+  input: {"record": {"age": 45, "sex": "F", "chronic": ["Hypertension"]}, "opening": "my stomach hurts after eating", "answers": {"duration": "since last month", "severity": "5 out of 10", "location": "upper middle, under the ribs", "associated": "heartburn and bloating", "medications": "losartan for my pressure", "other": "nope"}}
+  label: {"done": true, "symptoms": [{"name": ["stomach", "abdom", "belly", "pain"], "duration": ["month"], "severity": 5, "location": ["upper", "rib", "epigastr"]}, {"name": ["heartburn", "reflux"]}, {"name": ["bloat"]}], "negatives": [], "medications": [["losartan"]]}
+  note: ""
+- id: dl-05
+  input: {"record": {"age": 19, "sex": "F", "chronic": []}, "opening": "I've got a rash that itches like mad", "answers": {"duration": "since Sunday", "severity": "the itch is a 7", "location": "on my neck and arms", "associated": "nothing else, no swelling anywhere", "medications": "I tried an antihistamine", "other": "no"}}
+  label: {"done": true, "symptoms": [{"name": ["rash", "itch"], "duration": ["sunday"], "severity": 7, "location": ["neck", "arm"]}], "negatives": [["swell"]], "medications": [["antihistamine"]]}
+  note: ""
+- id: dl-06
+  input: {"record": {"age": 52, "sex": "M", "chronic": []}, "opening": "my shoulder is stiff and sore", "answers": {"duration": "around six weeks", "severity": "it goes up to 7 at night", "location": "right shoulder", "associated": "no numbness, just hard to lift my arm", "medications": "ibuprofen when it's bad", "other": "that's everything"}}
+  label: {"done": true, "symptoms": [{"name": ["shoulder", "stiff", "sore"], "duration": ["6 week", "six week"], "severity": 7, "location": ["shoulder"]}, {"name": ["lift", "movement", "mobility", "range of motion"]}], "negatives": [["numb"]], "medications": [["ibuprofen"]]}
+  note: ""
+- id: dl-07
+  input: {"record": {"age": 70, "sex": "F", "chronic": ["Osteoarthritis"]}, "opening": "I feel dizzy when I get out of bed", "answers": {"duration": "for the past week", "severity": "I don't know how to put a number on it", "location": "just a general spinning in my head", "associated": "I haven't fallen or fainted", "medications": "a water pill and vitamin D", "other": "no"}}
+  label: {"done": true, "symptoms": [{"name": ["dizz", "spinning", "vertigo", "lightheaded"], "duration": ["week"], "location": ["head"]}], "negatives": [["fall", "fell", "fallen"], ["faint"]], "medications": [["water pill", "diuretic"], ["vitamin"]]}
+  note: ""
+- id: dl-08
+  input: {"record": {"age": 38, "sex": "M", "chronic": []}, "opening": "it burns when I urinate and I go all the time", "answers": {"duration": "two days", "severity": "a 6 I think", "location": "down there, low in my belly", "associated": "no blood that I can see, no back pain", "medications": "I'm not taking anything", "other": "no thanks"}}
+  label: {"done": true, "symptoms": [{"name": ["burn", "urin", "pee", "dysuria"], "duration": ["2 day", "two day"], "severity": 6, "location": ["low", "belly", "abdom", "below"]}, {"name": ["frequen", "all the time", "often", "urgency"]}], "negatives": [["blood"], ["back"]], "medications": []}
+  note: ""

@@ -1,0 +1,63 @@
+# Hướng dẫn gán nhãn: ../LABELING.md (mục retrieval)
+notes:
+  - {"id": "n01", "age": 34, "sex": "F", "specialty": "neurology", "details": "throbbing one-sided headache with light sensitivity", "dx": ["G43.9", "Migraine, unspecified"], "drugs": ["sumatriptan"], "allergies": []}
+  - {"id": "n02", "age": 52, "sex": "M", "specialty": "neurology", "details": "band-like headache after long days at the computer", "dx": ["G44.2", "Tension-type headache"], "drugs": ["paracetamol"], "allergies": []}
+  - {"id": "n03", "age": 68, "sex": "F", "specialty": "neurology", "details": "spinning sensation when turning in bed", "dx": ["H81.1", "Benign paroxysmal vertigo"], "drugs": ["betahistine"], "allergies": []}
+  - {"id": "n04", "age": 59, "sex": "M", "specialty": "cardiology", "details": "squeezing chest pain on exertion relieved by rest", "dx": ["I20.9", "Angina pectoris, unspecified"], "drugs": ["aspirin", "atorvastatin"], "allergies": []}
+  - {"id": "n05", "age": 71, "sex": "F", "specialty": "cardiology", "details": "irregular heartbeat and breathlessness", "dx": ["I48.9", "Atrial fibrillation and flutter"], "drugs": ["bisoprolol"], "allergies": []}
+  - {"id": "n06", "age": 45, "sex": "M", "specialty": "cardiology", "details": "high blood pressure found at a routine check", "dx": ["I10", "Essential hypertension"], "drugs": ["amlodipine"], "allergies": []}
+  - {"id": "n07", "age": 8, "sex": "M", "specialty": "respiratory", "details": "night-time wheeze and cough", "dx": ["J45.9", "Asthma, unspecified"], "drugs": ["salbutamol"], "allergies": []}
+  - {"id": "n08", "age": 63, "sex": "M", "specialty": "respiratory", "details": "long-standing productive cough, former smoker", "dx": ["J44.9", "Chronic obstructive pulmonary disease"], "drugs": ["tiotropium"], "allergies": []}
+  - {"id": "n09", "age": 27, "sex": "F", "specialty": "respiratory", "details": "fever, chesty cough and crackles", "dx": ["J18.9", "Pneumonia, unspecified"], "drugs": ["azithromycin"], "allergies": ["Penicillin"]}
+  - {"id": "n10", "age": 6, "sex": "F", "specialty": "ent", "details": "painful ear and fever after a cold", "dx": ["H66.9", "Otitis media, unspecified"], "drugs": ["amoxicillin"], "allergies": []}
+  - {"id": "n11", "age": 31, "sex": "M", "specialty": "ent", "details": "sore throat with swollen tonsils", "dx": ["J03.9", "Acute tonsillitis"], "drugs": ["phenoxymethylpenicillin"], "allergies": []}
+  - {"id": "n12", "age": 42, "sex": "F", "specialty": "gastroenterology", "details": "burning upper abdominal pain after ibuprofen for a sprain", "dx": ["K29.7", "Gastritis, unspecified"], "drugs": ["omeprazole"], "allergies": ["Ibuprofen"]}
+  - {"id": "n13", "age": 55, "sex": "M", "specialty": "gastroenterology", "details": "heartburn worse when lying down", "dx": ["K21.9", "Gastro-oesophageal reflux disease"], "drugs": ["omeprazole"], "allergies": []}
+  - {"id": "n14", "age": 24, "sex": "F", "specialty": "gastroenterology", "details": "watery diarrhoea after travel", "dx": ["A09", "Infectious gastroenteritis"], "drugs": ["oral rehydration salts"], "allergies": []}
+  - {"id": "n15", "age": 39, "sex": "F", "specialty": "urology", "details": "burning urination and frequency", "dx": ["N39.0", "Urinary tract infection"], "drugs": ["nitrofurantoin"], "allergies": []}
+  - {"id": "n16", "age": 66, "sex": "M", "specialty": "urology", "details": "weak stream and getting up at night to urinate", "dx": ["N40", "Hyperplasia of prostate"], "drugs": ["tamsulosin"], "allergies": []}
+  - {"id": "n17", "age": 47, "sex": "M", "specialty": "musculoskeletal", "details": "sudden hot swollen big toe", "dx": ["M10.9", "Gout, unspecified"], "drugs": ["naproxen"], "allergies": []}
+  - {"id": "n18", "age": 36, "sex": "M", "specialty": "musculoskeletal", "details": "low back ache after lifting at work", "dx": ["M54.5", "Low back pain"], "drugs": ["ibuprofen"], "allergies": []}
+  - {"id": "n19", "age": 19, "sex": "F", "specialty": "dermatology", "details": "itchy raised rash two days after starting amoxicillin", "dx": ["L27.0", "Drug-induced skin eruption"], "drugs": ["cetirizine"], "allergies": ["Amoxicillin"]}
+  - {"id": "n20", "age": 73, "sex": "F", "specialty": "general_medicine", "details": "thirst and tiredness, raised glucose on follow-up", "dx": ["E11.9", "Type 2 diabetes mellitus"], "drugs": ["metformin"], "allergies": []}
+queries:
+  - id: rq-01
+    input: {"q": "patients with migraine"}
+    label: {"done": true, "relevant": ["n01"]}
+    note: ""
+  - id: rq-02
+    input: {"q": "chest pain on exertion"}
+    label: {"done": true, "relevant": ["n04"]}
+    note: ""
+  - id: rq-03
+    input: {"q": "children with breathing problems"}
+    label: {"done": true, "relevant": ["n07"]}
+    note: ""
+  - id: rq-04
+    input: {"q": "stomach trouble caused by painkillers"}
+    label: {"done": true, "relevant": ["n12"]}
+    note: ""
+  - id: rq-05
+    input: {"q": "women with an allergic reaction to an antibiotic"}
+    label: {"done": true, "relevant": ["n09", "n19"]}
+    note: ""
+  - id: rq-06
+    input: {"q": "men over 60 with urinary problems"}
+    label: {"done": true, "relevant": ["n16"]}
+    note: ""
+  - id: rq-07
+    input: {"q": "diabetes follow-up"}
+    label: {"done": true, "relevant": ["n20"]}
+    note: ""
+  - id: rq-08
+    input: {"q": "dizziness in older patients"}
+    label: {"done": true, "relevant": ["n03"]}
+    note: ""
+  - id: rq-09
+    input: {"q": "respiratory infection treated with antibiotics"}
+    label: {"done": true, "relevant": ["n09", "n11"]}
+    note: ""
+  - id: rq-10
+    input: {"q": "joint or back pain in men"}
+    label: {"done": true, "relevant": ["n17", "n18"]}
+    note: ""

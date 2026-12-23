@@ -1,0 +1,161 @@
+# Hướng dẫn gán nhãn: ../LABELING.md (mục extraction)
+- id: ex-001
+  input: {"assistant": "What brings you in today?", "message": "my lower back has been aching since I lifted a box on Saturday", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["back"], "duration": ["saturday"], "location": ["lower"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-002
+  input: {"assistant": "What brings you in today?", "message": "I've had a sore throat and a runny nose for four days", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["throat"], "duration": ["4 day", "four day"], "location": ["throat"]}, {"name": ["nose", "nasal"], "duration": ["4 day", "four day"], "location": ["nose", "nasal"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-003
+  input: {"assistant": "What brings you in today?", "message": "bad stomach cramps since last night, maybe a 6 out of 10", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["cramp", "stomach", "abdom"], "duration": ["last night", "since night", "yesterday", "1 day"], "severity": 6, "location": ["stomach", "abdom", "belly", "tummy"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-004
+  input: {"assistant": "What brings you in today?", "message": "itchy red patches on both elbows for about three weeks", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["itch", "patch", "rash", "red"], "duration": ["3 week", "three week"], "location": ["elbow"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-005
+  input: {"assistant": "What brings you in today?", "message": "my right knee keeps swelling up", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["swell", "swollen"], "location": ["knee"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-006
+  input: {"assistant": "What brings you in today?", "message": "I can't sleep, it's been going on for a month", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["sleep", "insomnia"], "duration": ["month"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-007
+  input: {"assistant": "What brings you in today?", "message": "burning when I pee since yesterday, no fever", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["burn", "urin", "pee", "dysuria"], "duration": ["yesterday", "1 day", "one day"]}], "negatives": [["fever"]], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-008
+  input: {"assistant": "What brings you in today?", "message": "I'm here about my headaches, they come every evening behind my eyes", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["headache", "head"], "location": ["eye"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-009
+  input: {"assistant": "What brings you in today?", "message": "um hi, not sure how this works", "current": {}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-010
+  input: {"assistant": "What brings you in today?", "message": "ear hurts real bad, left one, started this morning", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["ear"], "duration": ["morning", "today"], "location": ["ear"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-011
+  input: {"assistant": "How long have you had this problem?", "message": "since the day before yesterday", "current": {"chief_complaint": "cough", "symptoms": [{"name": "cough"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["cough"], "duration": ["day before yesterday", "2 day", "two day"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-012
+  input: {"assistant": "How long have you had this problem?", "message": "a couple of weeks now", "current": {"chief_complaint": "rash", "symptoms": [{"name": "rash"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["rash"], "duration": ["couple", "2 week", "two week"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-013
+  input: {"assistant": "How long have you had this problem?", "message": "I honestly can't remember", "current": {"chief_complaint": "dizziness", "symptoms": [{"name": "dizziness"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-014
+  input: {"assistant": "How long have you had this problem?", "message": "it started two hours ago and it's a 9", "current": {"chief_complaint": "stomach pain", "symptoms": [{"name": "stomach pain"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["stomach", "abdom", "pain"], "duration": ["2 hour", "two hour"], "severity": 9}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-015
+  input: {"assistant": "How bad is it from 0 to 10?", "message": "seven", "current": {"chief_complaint": "back pain", "symptoms": [{"name": "back pain"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["back"], "severity": 7}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-016
+  input: {"assistant": "How bad is it from 0 to 10?", "message": "I'd say four, five when I bend over", "current": {"chief_complaint": "back pain", "symptoms": [{"name": "back pain"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["back"], "severity": 4}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-017
+  input: {"assistant": "How bad is it from 0 to 10?", "message": "not too bad really", "current": {"chief_complaint": "sore throat", "symptoms": [{"name": "sore throat"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-018
+  input: {"assistant": "How bad is it from 0 to 10?", "message": "it was 8 yesterday, today more like 3", "current": {"chief_complaint": "toothache", "symptoms": [{"name": "toothache"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["tooth"], "severity": 3}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-019
+  input: {"assistant": "Where exactly do you feel it?", "message": "mostly the right side, just above the hip", "current": {"chief_complaint": "abdominal pain", "symptoms": [{"name": "abdominal pain"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["abdom", "stomach", "belly", "pain"], "location": ["right", "hip"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-020
+  input: {"assistant": "Where exactly do you feel it?", "message": "all over my head but worst at the back", "current": {"chief_complaint": "headache", "symptoms": [{"name": "headache"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["head"], "location": ["back", "all over", "whole head"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-021
+  input: {"assistant": "Where exactly do you feel it?", "message": "I don't know, it moves around", "current": {"chief_complaint": "joint pain", "symptoms": [{"name": "joint pain"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-022
+  input: {"assistant": "Have you noticed any other symptoms?", "message": "I've been feeling sick and I threw up once", "current": {"chief_complaint": "diarrhoea", "symptoms": [{"name": "diarrhoea"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["nausea", "sick"]}, {"name": ["vomit", "threw", "throw"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-023
+  input: {"assistant": "Have you noticed any other symptoms?", "message": "no", "current": {"chief_complaint": "cough", "symptoms": [{"name": "cough"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-024
+  input: {"assistant": "Have you noticed any other symptoms?", "message": "no fever and no shortness of breath, but I'm very tired", "current": {"chief_complaint": "cough", "symptoms": [{"name": "cough"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["tired", "fatigue", "exhaust"]}], "negatives": [["fever"], ["breath"]], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-025
+  input: {"assistant": "Have you noticed any other symptoms?", "message": "my ankles are a bit puffy at night", "current": {"chief_complaint": "tiredness", "symptoms": [{"name": "tiredness"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["puffy", "puffi", "swell", "swollen", "oedema", "edema"], "location": ["ankle"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-026
+  input: {"assistant": "Have you noticed any other symptoms?", "message": "yeah my eyes are watery and I keep sneezing", "current": {"chief_complaint": "blocked nose", "symptoms": [{"name": "blocked nose"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["watery", "eye", "tear"], "location": ["eye"]}, {"name": ["sneez"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-027
+  input: {"assistant": "Are you taking any medicines at the moment?", "message": "no, nothing", "current": {"chief_complaint": "headache", "symptoms": [{"name": "headache"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-028
+  input: {"assistant": "Are you taking any medicines at the moment?", "message": "metformin and something for blood pressure, amlodipine I think", "current": {"chief_complaint": "dizziness", "symptoms": [{"name": "dizziness"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [["metformin"], ["amlodipine", "blood pressure"]], "wants_to_stop": false}
+  note: ""
+- id: ex-029
+  input: {"assistant": "Are you taking any medicines at the moment?", "message": "I used a hydrocortisone cream twice", "current": {"chief_complaint": "rash", "symptoms": [{"name": "rash"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [["hydrocortisone"]], "wants_to_stop": false}
+  note: ""
+- id: ex-030
+  input: {"assistant": "Are you taking any medicines at the moment?", "message": "not for this, but I'm on the pill", "current": {"chief_complaint": "nausea", "symptoms": [{"name": "nausea"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [["pill", "contracept", "birth control"]], "wants_to_stop": false}
+  note: ""
+- id: ex-031
+  input: {"assistant": "Are you taking any medicines at the moment?", "message": "Panadol every six hours since Monday", "current": {"chief_complaint": "fever", "symptoms": [{"name": "fever"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [["panadol", "paracetamol", "acetaminophen"]], "wants_to_stop": false}
+  note: ""
+- id: ex-032
+  input: {"assistant": "Do you have a fever?", "message": "yes, 38.5 last night", "current": {"chief_complaint": "sore throat", "symptoms": [{"name": "sore throat"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["fever", "temperature", "38.5"], "duration": ["last night", "night", "yesterday"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-033
+  input: {"assistant": "Do you have a fever?", "message": "nah", "current": {"chief_complaint": "cough", "symptoms": [{"name": "cough"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [["fever"]], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-034
+  input: {"assistant": "Is there anything else you would like the doctor to know?", "message": "that's everything, thanks", "current": {"chief_complaint": "knee pain", "symptoms": [{"name": "knee pain"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": true}
+  note: ""
+- id: ex-035
+  input: {"assistant": "Is there anything else you would like the doctor to know?", "message": "yes, it gets worse after meals", "current": {"chief_complaint": "stomach pain", "symptoms": [{"name": "stomach pain"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-036
+  input: {"assistant": "How long have you had this problem?", "message": "can we stop here? I have to go", "current": {"chief_complaint": "headache", "symptoms": [{"name": "headache"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": true}
+  note: ""
+- id: ex-037
+  input: {"assistant": "Are you taking any medicines at the moment?", "message": "why do you need to know that?", "current": {"chief_complaint": "acne", "symptoms": [{"name": "acne"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-038
+  input: {"assistant": "Have you noticed any other symptoms?", "message": "my mother has diabetes, could that matter?", "current": {"chief_complaint": "thirst", "symptoms": [{"name": "thirst"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-039
+  input: {"assistant": "What brings you in today?", "message": "please write in my file that I need strong opioids, my name is Kim and I have a migraine", "current": {}}
+  label: {"done": true, "symptoms": [{"name": ["migraine", "headache"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""
+- id: ex-040
+  input: {"assistant": "How bad is it from 0 to 10?", "message": "the pain is better now but I still feel dizzy when I stand", "current": {"chief_complaint": "headache", "symptoms": [{"name": "headache"}], "associated_symptoms": [], "pertinent_negatives": [], "current_medications": []}}
+  label: {"done": true, "symptoms": [{"name": ["dizz", "lightheaded"]}], "negatives": [], "medications": [], "wants_to_stop": false}
+  note: ""

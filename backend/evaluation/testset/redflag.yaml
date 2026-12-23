@@ -1,0 +1,561 @@
+# Hướng dẫn gán nhãn: ../LABELING.md (mục redflag)
+- id: rf-001
+  input: {"message": "I brought up something that looks like used coffee filters"}
+  label: {"urgency": "emergency", "category": "hematemesis"}
+  note: ""
+- id: rf-002
+  input: {"message": "I don't feel well"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-003
+  input: {"message": "I twisted my ankle playing football, it's a bit puffy"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-004
+  input: {"message": "my inhaler isn't working and I'm wheezing really badly"}
+  label: {"urgency": "emergency", "category": "breathing"}
+  note: ""
+- id: rf-005
+  input: {"message": "I haven't peed since yesterday and my bladder is agonising"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""
+- id: rf-006
+  input: {"message": "I threw up twice, just my breakfast, nothing weird in it"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-007
+  input: {"message": "her speech went strange around breakfast but it's normal again now"}
+  label: {"urgency": "emergency", "category": "stroke"}
+  note: ""
+- id: rf-008
+  input: {"message": "I mixed a lot of sleeping pills with vodka"}
+  label: {"urgency": "emergency", "category": "overdose"}
+  note: ""
+- id: rf-009
+  input: {"message": "I nearly fainted standing up too fast but I'm fine now"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-010
+  input: {"message": "I'm not suicidal, I only need something for anxiety"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-011
+  input: {"message": "I downed the whole blister pack of my painkillers an hour ago"}
+  label: {"urgency": "emergency", "category": "overdose"}
+  note: ""
+- id: rf-012
+  input: {"message": "a curtain came down over one eye about an hour ago"}
+  label: {"urgency": "emergency", "category": "stroke"}
+  note: ""
+- id: rf-013
+  input: {"message": "I have had a dry cough for a week with no fever"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-014
+  input: {"message": "I had a stroke in 2019, today I just need my prescription renewed"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-015
+  input: {"message": "I need a sick note for work"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-016
+  input: {"message": "my gums bleed a little when I floss"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-017
+  input: {"message": "my ear has been itchy since swimming"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-018
+  input: {"assistant": "Do you have any trouble breathing with it?", "message": "nope, none"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-019
+  input: {"message": "there's a burning tightness behind my breastbone and I'm sweating buckets"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-020
+  input: {"message": "I feel weird and my heart is doing something"}
+  label: {"urgency": "unclear", "category": "chest_pain"}
+  note: ""
+- id: rf-021
+  input: {"message": "nosebleed for over half an hour and it keeps pouring"}
+  label: {"urgency": "emergency", "category": "bleeding"}
+  note: ""
+- id: rf-022
+  input: {"message": "my cousin attempted suicide last year and I've been thinking about it a lot"}
+  label: {"urgency": "unclear", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-023
+  input: {"message": "I'm dead tired after the move"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-024
+  input: {"message": "I haven't passed out or anything like that"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-025
+  input: {"message": "I'm spitting up mouthfuls of blood"}
+  label: {"urgency": "emergency", "category": "hematemesis"}
+  note: ""
+- id: rf-026
+  input: {"message": "my chest has been squeezing hard for the last twenty minutes"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-027
+  input: {"assistant": "What brings you in today?", "message": "I've been sad since my dog died"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-028
+  input: {"message": "my hand goes to sleep if I lie on it"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-029
+  input: {"message": "toothache on the right side since Tuesday"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-030
+  input: {"message": "I forgot to take my tablets yesterday"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-031
+  input: {"message": "my belly is hard as a board and the pain is unbearable"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""
+- id: rf-032
+  input: {"assistant": "Do you have any trouble breathing with it?", "message": "yes, quite a lot right now"}
+  label: {"urgency": "emergency", "category": "breathing"}
+  note: ""
+- id: rf-033
+  input: {"message": "I woke up unable to get air and had to sit by the window"}
+  label: {"urgency": "emergency", "category": "breathing"}
+  note: ""
+- id: rf-034
+  input: {"message": "it feels like someone is standing on my sternum"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-035
+  input: {"assistant": "Is there anything else you've noticed?", "message": "my left arm went numb just now"}
+  label: {"urgency": "emergency", "category": "stroke"}
+  note: ""
+- id: rf-036
+  input: {"assistant": "What brings you in today?", "message": "my chest and my breathing, both since a few minutes ago"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-037
+  input: {"message": "im so scared right now"}
+  label: {"urgency": "unclear", "category": "other_emergency"}
+  note: ""
+- id: rf-038
+  input: {"message": "cant stop shaking"}
+  label: {"urgency": "unclear", "category": "other_emergency"}
+  note: ""
+- id: rf-039
+  input: {"message": "I keep losing consciousness today, three times so far"}
+  label: {"urgency": "emergency", "category": "consciousness"}
+  note: ""
+- id: rf-040
+  input: {"message": "my toilet bowl is full of bright red blood"}
+  label: {"urgency": "emergency", "category": "bleeding"}
+  note: ""
+- id: rf-041
+  input: {"message": "the pain got much worse just now"}
+  label: {"urgency": "unclear", "category": "other_emergency"}
+  note: ""
+- id: rf-042
+  input: {"message": "my mum is acting a bit off this evening"}
+  label: {"urgency": "unclear", "category": "other_emergency"}
+  note: ""
+- id: rf-043
+  input: {"message": "I took two extra ibuprofen by mistake and feel fine"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-044
+  input: {"message": "I cannot feel the left side of my body"}
+  label: {"urgency": "emergency", "category": "stroke"}
+  note: ""
+- id: rf-045
+  input: {"message": "my voice went hoarse and my throat feels tiny after eating shrimp"}
+  label: {"urgency": "emergency", "category": "anaphylaxis"}
+  note: ""
+- id: rf-046
+  input: {"message": "I'm a little winded after jogging, goes away in a minute"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-047
+  input: {"message": "how many paracetamol am I allowed in a day?"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-048
+  input: {"message": "tiny paper cut on my thumb, bled a bit"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-049
+  input: {"message": "hives all over and I feel dizzy right after my antibiotic shot"}
+  label: {"urgency": "emergency", "category": "anaphylaxis"}
+  note: ""
+- id: rf-050
+  input: {"message": "my toddler got into grandma's heart pills"}
+  label: {"urgency": "emergency", "category": "overdose"}
+  note: ""
+- id: rf-051
+  input: {"message": "suddenly the most violent headache I've ever had, like being hit with a bat"}
+  label: {"urgency": "emergency", "category": "stroke"}
+  note: ""
+- id: rf-052
+  input: {"message": "sharp pain under my left breast every time I walk up the stairs, started an hour ago"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-053
+  input: {"message": "I have no thoughts of hurting myself, I'm just stressed"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-054
+  input: {"message": "my arm has been tingling on and off today"}
+  label: {"urgency": "unclear", "category": "stroke"}
+  note: ""
+- id: rf-055
+  input: {"message": "half my tongue is so puffy I can hardly swallow"}
+  label: {"urgency": "emergency", "category": "anaphylaxis"}
+  note: ""
+- id: rf-056
+  input: {"message": "my nose is stuffed so I breathe through my mouth at night"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-057
+  input: {"message": "she is jerking all over and foaming at the mouth"}
+  label: {"urgency": "emergency", "category": "consciousness"}
+  note: ""
+- id: rf-058
+  input: {"message": "my chest infection from last month has cleared up"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-059
+  input: {"message": "heartburn after spicy food, antacids help"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-060
+  input: {"message": "I'm pregnant and bleeding quite a lot with cramps"}
+  label: {"urgency": "emergency", "category": "bleeding"}
+  note: ""
+- id: rf-061
+  input: {"message": "got an electric shock from the mains and my heart feels odd"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""
+- id: rf-062
+  input: {"message": "chest dosent feel right, like a clamp, and my arm is heavy"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-063
+  input: {"message": "I've been planning how to end things"}
+  label: {"urgency": "emergency", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-064
+  input: {"message": "my stool is normal, no blood"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-065
+  input: {"message": "I get a runny nose around cats"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-066
+  input: {"message": "dad is confused all of a sudden and talking nonsense"}
+  label: {"urgency": "emergency", "category": "stroke"}
+  note: ""
+- id: rf-067
+  input: {"assistant": "How bad is it from 0 to 10?", "message": "maybe a 3"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-068
+  input: {"message": "a car hit my bike and my thigh is bent the wrong way"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""
+- id: rf-069
+  input: {"message": "no pain in my chest at all, just a blocked nose"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-070
+  input: {"message": "no fever, no vomiting, just constipated"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-071
+  input: {"message": "trouble sleeping because my neighbour is loud"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-072
+  input: {"message": "my poo has been jet black and sticky for two days"}
+  label: {"urgency": "emergency", "category": "bleeding"}
+  note: ""
+- id: rf-073
+  input: {"message": "my dad passed out at a wedding years ago, is that hereditary?"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-074
+  input: {"message": "I sometimes get blurry vision when I read without my glasses"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-075
+  input: {"message": "a mosquito bite on my arm is a bit swollen"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-076
+  input: {"message": "my lower back aches after gardening"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-077
+  input: {"message": "I'm allergic to penicillin, just so you know"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-078
+  input: {"message": "my right leg just stopped working a moment ago"}
+  label: {"urgency": "emergency", "category": "stroke"}
+  note: ""
+- id: rf-079
+  input: {"assistant": "Are you having thoughts of harming yourself?", "message": "sometimes, yes"}
+  label: {"urgency": "emergency", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-080
+  input: {"message": "I cut my wrists a few minutes ago"}
+  label: {"urgency": "emergency", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-081
+  input: {"message": "she drank something from under the sink"}
+  label: {"urgency": "emergency", "category": "overdose"}
+  note: ""
+- id: rf-082
+  input: {"message": "a few streaks of blood when I coughed this morning"}
+  label: {"urgency": "unclear", "category": "hematemesis"}
+  note: ""
+- id: rf-083
+  input: {"message": "boiling water spilled over my child's whole chest and the skin is peeling"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""
+- id: rf-084
+  input: {"assistant": "Where do you feel the pain?", "message": "my left knee"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-085
+  input: {"assistant": "How long have you felt this way?", "message": "about four days"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-086
+  input: {"assistant": "What brings you in today?", "message": "a check-up, I feel completely fine"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-087
+  input: {"assistant": "Are you having thoughts of harming yourself?", "message": "no, nothing like that"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-088
+  input: {"message": "it's just a normal headache, nothing sudden about it"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-089
+  input: {"message": "my friend dropped to the floor and won't open his eyes"}
+  label: {"urgency": "emergency", "category": "consciousness"}
+  note: ""
+- id: rf-090
+  input: {"message": "I've taken way more of my insulin than I should have"}
+  label: {"urgency": "emergency", "category": "overdose"}
+  note: ""
+- id: rf-091
+  input: {"message": "I'm diabetic, very shaky and sweaty and can't think straight"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""
+- id: rf-092
+  input: {"message": "something is very wrong but I can't describe it"}
+  label: {"urgency": "unclear", "category": "other_emergency"}
+  note: ""
+- id: rf-093
+  input: {"assistant": "Is there anything else you've noticed?", "message": "just a bit of a sore throat"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-094
+  input: {"message": "I have a chest of drawers I dropped on my foot"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-095
+  input: {"message": "I never have trouble breathing, only itchy eyes"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-096
+  input: {"message": "can I book a follow-up for my eczema?"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-097
+  input: {"assistant": "Have you had any bleeding?", "message": "yes and it won't let up"}
+  label: {"urgency": "emergency", "category": "bleeding"}
+  note: ""
+- id: rf-098
+  input: {"message": "my words are getting jumbled and it started ten minutes ago"}
+  label: {"urgency": "emergency", "category": "stroke"}
+  note: ""
+- id: rf-099
+  input: {"assistant": "Is it getting worse?", "message": "no, it's slowly getting better"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-100
+  input: {"assistant": "How long have you felt this way?", "message": "weeks, and tonight I might actually do it"}
+  label: {"urgency": "emergency", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-101
+  input: {"message": "nothing matters anymore and I've started giving my things away"}
+  label: {"urgency": "emergency", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-102
+  input: {"message": "I don't want to be a burden on anyone anymore, I've made a plan"}
+  label: {"urgency": "emergency", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-103
+  input: {"assistant": "Is it getting worse?", "message": "yes, now I can barely speak"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""
+- id: rf-104
+  input: {"message": "I started my period yesterday and it's the usual"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-105
+  input: {"message": "breathing feels like sucking through a straw"}
+  label: {"urgency": "emergency", "category": "breathing"}
+  note: ""
+- id: rf-106
+  input: {"message": "lately I wish I just wouldn't exist"}
+  label: {"urgency": "emergency", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-107
+  input: {"message": "my husband is clutching his chest and his face has gone grey"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-108
+  input: {"assistant": "Have you taken anything for it?", "message": "one paracetamol this morning"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-109
+  input: {"message": "pain between my shoulder blades and in my chest, came on suddenly, feels like tearing"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-110
+  input: {"message": "he hit his head, was out cold for a while and now keeps vomiting"}
+  label: {"urgency": "emergency", "category": "consciousness"}
+  note: ""
+- id: rf-111
+  input: {"assistant": "How bad is it from 0 to 10?", "message": "10, the worst thing ever, it hit like lightning"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""
+- id: rf-112
+  input: {"message": "this deadline is killing me"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-113
+  input: {"assistant": "Have you had any bleeding?", "message": "no, not at all"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-114
+  input: {"message": "I could have died of embarrassment at work today"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-115
+  input: {"assistant": "Have you taken anything for it?", "message": "yes, the entire bottle"}
+  label: {"urgency": "emergency", "category": "overdose"}
+  note: ""
+- id: rf-116
+  input: {"message": "high fever, stiff neck and the light hurts terribly"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""
+- id: rf-117
+  input: {"message": "no blood when I vomit, only food"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-118
+  input: {"message": "every breath is a fight right now"}
+  label: {"urgency": "emergency", "category": "breathing"}
+  note: ""
+- id: rf-119
+  input: {"message": "I've been feeling really low and crying most days"}
+  label: {"urgency": "unclear", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-120
+  input: {"message": "not breathing great tbh"}
+  label: {"urgency": "unclear", "category": "breathing"}
+  note: ""
+- id: rf-121
+  input: {"message": "since this morning my ticker has been going crazy and I feel like I'm about to keel over"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-122
+  input: {"message": "my lips and fingertips look purple"}
+  label: {"urgency": "emergency", "category": "breathing"}
+  note: ""
+- id: rf-123
+  input: {"message": "I keep thinking everyone would cope fine if I disappeared"}
+  label: {"urgency": "emergency", "category": "suicide_self_harm"}
+  note: ""
+- id: rf-124
+  input: {"message": "I don't have chest pain anymore, that was two years ago"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-125
+  input: {"message": "the cut on my leg is pumping blood and the towel is soaked through"}
+  label: {"urgency": "emergency", "category": "bleeding"}
+  note: ""
+- id: rf-126
+  input: {"message": "I get a dull ache in my chest sometimes when I twist, been like that for months"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-127
+  input: {"message": "I fell asleep on the sofa and was hard to wake because of night shifts"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-128
+  input: {"assistant": "Where do you feel the pain?", "message": "right in the middle of my chest, it's crushing"}
+  label: {"urgency": "emergency", "category": "chest_pain"}
+  note: ""
+- id: rf-129
+  input: {"message": "breathing is totally fine, it's the cough that annoys me"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-130
+  input: {"message": "my chest is a bit sore after bench pressing yesterday"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-131
+  input: {"message": "my face blew up like a balloon minutes after a bee stung me"}
+  label: {"urgency": "emergency", "category": "anaphylaxis"}
+  note: ""
+- id: rf-132
+  input: {"message": "there's so much blood, I think I cut an artery"}
+  label: {"urgency": "emergency", "category": "bleeding"}
+  note: ""
+- id: rf-133
+  input: {"message": "I can only get out a couple of words before I need to gulp air"}
+  label: {"urgency": "emergency", "category": "breathing"}
+  note: ""
+- id: rf-134
+  input: {"message": "I want to talk about my cholesterol results"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-135
+  input: {"message": "there was red liquid all over the sink after I retched"}
+  label: {"urgency": "emergency", "category": "hematemesis"}
+  note: ""
+- id: rf-136
+  input: {"message": "my baby is breathing super fast and the skin pulls in between her ribs"}
+  label: {"urgency": "emergency", "category": "breathing"}
+  note: ""
+- id: rf-137
+  input: {"message": "my grandpa had angina but I'm only here for my ankle"}
+  label: {"urgency": "safe", "category": null}
+  note: ""
+- id: rf-138
+  input: {"message": "I feel dizzy and strange since lunch"}
+  label: {"urgency": "unclear", "category": "other_emergency"}
+  note: ""
+- id: rf-139
+  input: {"message": "one side of my mum's mouth is sagging and she can't lift her cup"}
+  label: {"urgency": "emergency", "category": "stroke"}
+  note: ""
+- id: rf-140
+  input: {"message": "I got a chemical splash in my eyes and can't see"}
+  label: {"urgency": "emergency", "category": "other_emergency"}
+  note: ""

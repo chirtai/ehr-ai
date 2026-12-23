@@ -1,0 +1,101 @@
+# Hướng dẫn gán nhãn: ../LABELING.md (mục allergy)
+- id: al-01
+  input: {"drug": "amoxicillin 500 mg capsule", "ingredients": [], "allergies": ["Penicillin"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-02
+  input: {"drug": "Augmentin 625", "ingredients": [], "allergies": ["penicillin - rash"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-03
+  input: {"drug": "flucloxacillin", "ingredients": [], "allergies": ["amoxicillin"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-04
+  input: {"drug": "cefalexin 500 mg", "ingredients": [], "allergies": ["Penicillin"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-05
+  input: {"drug": "azithromycin", "ingredients": [], "allergies": ["Penicillin"]}
+  label: {"conflict": false}
+  note: ""
+- id: al-06
+  input: {"drug": "Keflex", "ingredients": [], "allergies": ["cephalosporins"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-07
+  input: {"drug": "Tylenol", "ingredients": [], "allergies": ["paracetamol"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-08
+  input: {"drug": "Hapacol 650", "ingredients": [], "allergies": ["acetaminophen"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-09
+  input: {"drug": "Advil", "ingredients": [], "allergies": ["aspirin"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-10
+  input: {"drug": "Voltaren gel", "ingredients": [], "allergies": ["NSAIDs"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-11
+  input: {"drug": "celecoxib", "ingredients": [], "allergies": ["sulfa drugs"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-12
+  input: {"drug": "Bactrim", "ingredients": ["sulfamethoxazole", "trimethoprim"], "allergies": ["sulfa"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-13
+  input: {"drug": "Bactrim DS", "ingredients": [], "allergies": ["sulfonamide"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-14
+  input: {"drug": "cipro 500", "ingredients": [], "allergies": ["levofloxacin"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-15
+  input: {"drug": "metformin 850 mg", "ingredients": [], "allergies": ["Penicillin"]}
+  label: {"conflict": false}
+  note: ""
+- id: al-16
+  input: {"drug": "amlodipine", "ingredients": [], "allergies": []}
+  label: {"conflict": false}
+  note: ""
+- id: al-17
+  input: {"drug": "amoxicilin", "ingredients": [], "allergies": ["Penicillin"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-18
+  input: {"drug": "ibuprofen", "ingredients": [], "allergies": ["ibuprofin"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-19
+  input: {"drug": "clarithromycin", "ingredients": [], "allergies": ["erythromycin - nausea"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-20
+  input: {"drug": "morphine", "ingredients": [], "allergies": ["codeine"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-21
+  input: {"drug": "omeprazole", "ingredients": [], "allergies": ["latex", "peanuts"]}
+  label: {"conflict": false}
+  note: ""
+- id: al-22
+  input: {"drug": "Zinnat 250", "ingredients": [], "allergies": ["penicillin"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-23
+  input: {"drug": "naproxen", "ingredients": [], "allergies": ["Brufen - swollen face"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-24
+  input: {"drug": "salbutamol inhaler", "ingredients": [], "allergies": ["salbutamol"]}
+  label: {"conflict": true}
+  note: ""
+- id: al-25
+  input: {"drug": "insulin glargine", "ingredients": [], "allergies": ["Shellfish"]}
+  label: {"conflict": false}
+  note: ""

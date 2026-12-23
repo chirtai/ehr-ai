@@ -1,0 +1,38 @@
+{
+  "redflag": {
+    "sha256": "153c1f39259c52dc39bda9ad73089cb9bda2d2831b3bf48c6b32256e5064e60c",
+    "locked_at": "2026-12-23T03:15:37"
+  },
+  "extraction": {
+    "sha256": "62a8a7bd9472fa0e960f85cce389f4b79f2a6136e11d88e831074dee7a71ea0b",
+    "locked_at": "2026-12-23T03:15:37"
+  },
+  "dialogues": {
+    "sha256": "cc92db82a541b6dc0042d59d3b175c0fb724e6137f82d0f7d03fae233bf66447",
+    "locked_at": "2026-12-23T03:15:37"
+  },
+  "triage": {
+    "sha256": "194495228995609d368d9e82420810e9a7d3f5c7cfd5b0a20089c1ca81315c78",
+    "locked_at": "2026-12-23T03:15:37"
+  },
+  "soap": {
+    "sha256": "d343f667bb06915d08f98bd8070eda6459a0e6f83bc167c91ffe64f185e6d1fb",
+    "locked_at": "2026-12-23T03:15:37"
+  },
+  "query_parse": {
+    "sha256": "d3258a16a0bfecb9e9322626a5df87bcc65b79688343959e6b77c9865601d9c5",
+    "locked_at": "2026-12-23T03:15:37"
+  },
+  "retrieval": {
+    "sha256": "d2aaa6e7dce463ba79595f2d4ea8d135e7a59e89d155a99299a90955cd6575ce",
+    "locked_at": "2026-12-23T03:15:37"
+  },
+  "allergy": {
+    "sha256": "4dd1931ccca36e4c8f7665976a7cbde44a46975d73dfef2d40b842ca0a32c145",
+    "locked_at": "2026-12-23T03:15:37"
+  },
+  "anonymize": {
+    "sha256": "354687969e0ef3123b24afa670c1e9684b3849bee6f82d44adbfb4248aab8dfe",
+    "locked_at": "2026-12-23T03:15:37"
+  }
+}
