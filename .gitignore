@@ -6,4 +6,6 @@ node_modules/
 backups/
 .idea/
 .vscode/
-data/
+# Licensed terminology files, and the vocabulary generated from them
+backend/app/data/terminology/
+backend/app/data/medical_vocab.txt

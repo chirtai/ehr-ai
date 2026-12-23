@@ -1,5 +1,6 @@
 import pytest
 
+from app.services.red_flag import check_rules
 from app.services.text_norm import correct_typos, normalize, text_variants
 
 CORRECTIONS = [
@@ -41,3 +42,14 @@ def test_valid_text_untouched(raw):
 @pytest.mark.parametrize("raw,expected", CONTRACTION_FORMS)
 def test_contractions(raw, expected):
     assert normalize(raw) == expected
+
+
+# These need data/redflag_terms.txt: the general dictionary alone corrects them to other words,
+# and the emergency is then missed by the rules
+@pytest.mark.parametrize("raw,category", [
+    ("i have chset pian", "chest_pain"),
+    ("vomitting blod", "hematemesis"),
+])
+def test_misspelled_emergency_is_detected(raw, category):
+    flag = check_rules(raw)
+    assert flag is not None and flag.category == category
