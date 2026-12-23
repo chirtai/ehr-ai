@@ -6,3 +6,4 @@ cryptography
 qdrant-client
 numpy
 sentence-transformers
+requests
