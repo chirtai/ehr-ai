@@ -59,7 +59,7 @@ def seed():
             ),
         ])
         db.commit() # Commit all changes
-        print("Seeding complete: doctor@demo.vn / patient@demo.vn (password Demo@12345)")
+        print("Seeding complete: doctor@demo1.vn / patient@demo.vn (password Demo@12345)")
     finally:
         db.close()
 
