@@ -242,6 +242,12 @@ def build_messages(rows) -> list[dict]:
     return msgs[-HISTORY_LIMIT:]
 
 
+def count_user_turns(rows) -> int:
+    """Patient turns, not messages: retries after an error are one turn until they are answered."""
+    roles = [r.role for r in rows if r.role in ("user", "assistant")]
+    return sum(1 for before, role in zip([None, *roles], roles) if role == "user" != before)
+
+
 # ---------------- The two model calls ----------------
 def extract(last_question: str, user_text: str, data: dict) -> ClinicalUpdate | None:
     """Call (a). Returns None when the output is unusable (this turn's facts are skipped).

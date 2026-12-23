@@ -66,12 +66,17 @@ def _lock(db: Session, enc: m.Encounter, flag: Flag, user: m.User, request: Requ
     return {"locked": True, "category": flag.category, "message": flag.message}
 
 
+def _chat_rows(db: Session, enc: m.Encounter) -> list[m.ChatMessage]:
+    return db.query(m.ChatMessage).filter_by(encounter_id=enc.id).order_by(m.ChatMessage.id).all()
+
+
 def _apply_soft(db: Session, enc: m.Encounter, flag: Flag, user: m.User,
-                request: Request) -> str | None:
+                request: Request, resent: bool = False) -> str | None:
     """Record a soft flag for the doctor. Return the warning text only when it should be shown.
 
     To limit alarm fatigue the warning is shown once per encounter, except for
-    self-harm and for a lifted rule lock, which are always shown again.
+    self-harm and for a lifted rule lock, which are always shown again. A `resent` message
+    also shows it again: the error that made the patient resend had replaced the warning.
     """
     first = enc.red_flag_level is None
     enc.red_flag = True
@@ -87,7 +92,7 @@ def _apply_soft(db: Session, enc: m.Encounter, flag: Flag, user: m.User,
     log_action(db, user.id, "red_flag_soft",
                f"encounter:{enc.id}:{flag.category}:{flag.source}", request)
     # A soft flag from the rules is a lifted lock: the advice to call must not be swallowed
-    if first or flag.category == "suicide_self_harm" or flag.source == "regex":
+    if first or flag.category == "suicide_self_harm" or flag.source == "regex" or resent:
         return flag.message
     return None
 
@@ -210,9 +215,13 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
     if not enc.screening_done:
         raise HTTPException(409, "Please complete the safety questions first")
 
-    # 1) Save the patient's message FIRST, even if a later step fails
-    db.add(m.ChatMessage(encounter_id=enc.id, role="user", content=content))
-    db.commit()
+    # 1) Save the patient's message FIRST, even if a later step fails. After such a failure the
+    # patient sends it again: it is not stored twice, but every safety check below runs again
+    last = next((r for r in reversed(_chat_rows(db, enc)) if r.role != "system"), None)
+    resent = last is not None and last.role == "user"
+    if not (resent and last.content == content):
+        db.add(m.ChatMessage(encounter_id=enc.id, role="user", content=content))
+        db.commit()
 
     # 2) Layers A-C (normalize, regex, embedding). An error here = fail closed
     try:
@@ -231,10 +240,9 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
 
     warning = None
     if result.flag and not rule_hit:              # soft flag from the embedding layer
-        warning = _apply_soft(db, enc, result.flag, user, request)
+        warning = _apply_soft(db, enc, result.flag, user, request, resent)
 
-    rows = (db.query(m.ChatMessage).filter_by(encounter_id=enc.id)
-            .order_by(m.ChatMessage.id).all())
+    rows = _chat_rows(db, enc)
     last_assistant = next((r.content for r in reversed(rows) if r.role == "assistant"), None)
 
     # 3) Layer D: LLM safety classifier. An LLM that cannot answer = fail closed.
@@ -257,9 +265,9 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
         raise HTTPException(503, detail=_unavailable_detail())
 
     if flag and flag is not result.flag:          # not yet recorded in step 2
-        warning = _apply_soft(db, enc, flag, user, request) or warning
+        warning = _apply_soft(db, enc, flag, user, request, resent) or warning
     if judgement.flag and judgement.flag is not flag:      # both layers warned: record both
-        warning = _apply_soft(db, enc, judgement.flag, user, request) or warning
+        warning = _apply_soft(db, enc, judgement.flag, user, request, resent) or warning
 
     # 4) The interview: extract facts, then ask the next question (or finish)
     try:
@@ -272,7 +280,7 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
             data=row.data if row else {},
             last_question=last_assistant or "",
             user_text=content,
-            user_turns=sum(1 for r in rows if r.role == "user"),
+            user_turns=interview.count_user_turns(rows),
         )
     except Exception:
         log.exception("interview turn failed")

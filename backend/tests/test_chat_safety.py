@@ -13,8 +13,8 @@ from tests.fakes import ScriptedChat
 
 
 class FakeDB:
-    def __init__(self):
-        self.added = []
+    def __init__(self, rows=()):
+        self.rows, self.added = list(rows), []
 
     def add(self, row):
         self.added.append(row)
@@ -35,7 +35,10 @@ class FakeDB:
         return self
 
     def all(self):
-        return []
+        return self.rows + [r for r in self.added if hasattr(r, "role")]
+
+    def saved_user_messages(self):
+        return [r.content for r in self.added if getattr(r, "role", None) == "user"]
 
     def system_notes(self):
         return [r.content for r in self.added if getattr(r, "role", None) == "system"]
@@ -61,16 +64,17 @@ def run(monkeypatch):
     monkeypatch.setattr(chat, "log_action", lambda db, user, action, *a: actions.append(action))
     monkeypatch.setattr(chat, "load_patient_context", lambda db, pid: {"text": ""})
     monkeypatch.setattr(chat.interview, "build_messages", lambda rows: [])
-    monkeypatch.setattr(chat.interview, "run_turn", lambda **kwargs: turn)
+    turns = []
+    monkeypatch.setattr(chat.interview, "run_turn", lambda **kwargs: turns.append(kwargs) or turn)
 
-    def send(text, *outputs, enc=None):
+    def send(text, *outputs, enc=None, rows=()):
         fake = ScriptedChat(*outputs)
         monkeypatch.setattr(llm, "chat", fake)
-        db = FakeDB()
+        db = FakeDB(rows)
         enc = enc or SimpleNamespace(id="e1", patient_id="p1", status="intake", screening_done=True,
                                      red_flag=False, red_flag_level=None, red_flag_type=None,
                                      red_flag_source=None)
-        out = SimpleNamespace(db=db, enc=enc, locked=locked, actions=actions, llm=fake,
+        out = SimpleNamespace(db=db, enc=enc, locked=locked, actions=actions, llm=fake, turns=turns,
                               response=None, error=None)
         try:
             out.response = chat._process_message(db, enc, SimpleNamespace(id="u1"), text, None, None)
@@ -159,3 +163,41 @@ def test_message_to_a_locked_chat_repeats_the_right_advice(run, category, messag
     out = run("hello?", enc=flagged(category, status="emergency", red_flag_level="hard"))
     assert out.response.status_code == 423
     assert json.loads(out.response.body) == {"locked": True, "message": message}
+
+
+# ---------- resending after an error ----------
+def said(*pairs):
+    return [SimpleNamespace(role=role, content=content) for role, content in pairs]
+
+
+UNANSWERED = (("assistant", "How bad is it?"), ("user", "mild headache"),
+              ("system", "[LLM safety check unavailable for the previous message]"))
+
+
+def test_resent_message_is_saved_once_but_checked_again(run):
+    out = run("mild headache", verdict("no"), rows=said(*UNANSWERED))
+    assert out.db.saved_user_messages() == []
+    assert len(out.llm.calls) == 1                       # the safety check is never skipped
+    assert out.turns[0]["user_turns"] == 1
+
+
+def test_corrected_message_is_saved_but_is_the_same_turn(run):
+    out = run("mild headache since monday", verdict("no"), rows=said(*UNANSWERED))
+    assert out.db.saved_user_messages() == ["mild headache since monday"]
+    assert out.turns[0]["user_turns"] == 1
+
+
+def test_same_answer_to_a_new_question_is_a_new_turn(run):
+    rows = said(("assistant", "Any fever?"), ("user", "no"), ("assistant", "Any cough?"))
+    out = run("no", verdict("no"), rows=rows)
+    assert out.db.saved_user_messages() == ["no"] and out.turns[0]["user_turns"] == 2
+
+
+def test_warning_lost_in_an_error_is_shown_when_the_message_is_resent(run, monkeypatch):
+    monkeypatch.setattr(settings, "llm_uncertain_level", "soft")
+    soft = verdict("uncertain", "breathing", "mild headache")
+    out = run("mild headache", soft, enc=flagged("breathing"), rows=said(*UNANSWERED))
+    assert out.response["warning"] is not None
+    answered = said(*UNANSWERED, ("assistant", "Since when?"))
+    out = run("mild headache", soft, enc=flagged("breathing"), rows=answered)
+    assert out.response["warning"] is None               # shown once per encounter, as before
