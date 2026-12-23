@@ -385,3 +385,28 @@ def test_symptom_that_resembles_its_place_is_kept(monkeypatch):
 def test_severity_question_names_the_main_symptom():
     prompt = interview.question_system("severity", data_with("cough", "runny nose"))
     assert "0 to 10: cough</ask_about>" in prompt
+
+
+@pytest.mark.parametrize("name,facts,short", [
+    ("mild headache in my forehead for 2 days, 3 out of 10", {"duration": "2 days", "severity": 3},
+     "mild headache in my forehead"),
+    ("cough since monday", {"duration": "since monday"}, "cough"),
+    ("cough for 3 days with phlegm", {"duration": "3 days"}, "cough with phlegm"),
+    ("back pain 7/10", {"severity": 7}, "back pain"),
+    ("cough for 3 days", {}, "cough for 3 days"),                    # not stored: nothing may be lost
+    ("back pain 7/10", {"duration": "2 days"}, "back pain 7/10"),
+    ("pain in my chest", {"location": "chest"}, "pain in my chest"),  # triage needs the place
+    ("2 days", {"duration": "2 days"}, "2 days"),                    # never an empty name
+])
+def test_short_name(name, facts, short):
+    assert interview._short_name(name, facts) == short
+
+
+def test_whole_sentence_is_not_stored_as_the_symptom_name(monkeypatch):
+    text = "mild headache in my forehead for 2 days, 3 out of 10"
+    use(monkeypatch, ext(present=[text], details=[
+        {"about": text, "duration": "2 days", "severity": 3, "location": "forehead"}]))
+    upd = interview.extract("What brings you in today?", text, {})
+    assert upd.chief_complaint == "mild headache in my forehead"
+    assert upd.symptoms[0].model_dump(exclude_none=True) == {
+        "name": "mild headache in my forehead", "duration": "2 days", "severity": 3, "location": "forehead"}

@@ -414,6 +414,27 @@ def _tidy(items: list[str]) -> list[str]:
     return [i for i in out if set(_content(i)) - _GENERIC]
 
 
+_SCORE_PHRASE = re.compile(r"\b\w+\s*(?:/\s*10\b|out of (?:10|ten)\b)", re.IGNORECASE)
+_LOOSE_END = re.compile(r"(?:[\s,;.]|\b(?:for|since|about|around|over|the|past|last|maybe|and|it|is|"
+                        r"it's|a|an|started|starting)\b)+$", re.IGNORECASE)
+
+
+def _short_name(name: str, facts: dict) -> str:
+    """Remove the duration and the score from a symptom name once they are stored on their own.
+
+    The place stays in the name: triage and specialty routing look for "pain in my chest"."""
+    parts = [name]
+    if facts.get("duration"):
+        parts = re.split(re.escape(facts["duration"]), name, flags=re.IGNORECASE)
+    if facts.get("severity") is not None:
+        parts = [piece for part in parts for piece in _SCORE_PHRASE.split(part)]
+    if len(parts) == 1:
+        return name
+    # Each cut leaves a loose end behind, such as "headache for" or ", about"
+    short = " ".join(filter(None, (_LOOSE_END.sub("", part).strip(" ,;.") for part in parts)))
+    return short if _content(short) else name
+
+
 # ---------------- The model calls ----------------
 def _ask(system: str, prompt: str, schema: dict, output: type[BaseModel]):
     raw = llm.chat(model=settings.llm_model, system=system,
@@ -483,13 +504,14 @@ def extract(last_question: str, user_text: str, data: dict) -> ClinicalUpdate | 
     # ("on my neck and arms" -> "neck", "arms")
     places = [set(_content(f["location"])) for f in facts.values() if "location" in f]
     new = [n for n in new if n in main or not any(set(_content(n)) <= place for place in places)]
+    short = {n: _short_name(n, facts.get(n, {})) for n in new}
     # Symptoms named first are the complaint. Later ones are associated, unless they have details
     symptoms = [n for n in new if not known or facts.get(n)]
     return ClinicalUpdate(
-        chief_complaint=new[0] if new and not known and not (data or {}).get("chief_complaint") else None,
-        symptoms=[{"name": n, **facts.get(n, {})}
+        chief_complaint=short[new[0]] if new and not known and not (data or {}).get("chief_complaint") else None,
+        symptoms=[{"name": short.get(n, n), **facts.get(n, {})}
                   for n in symptoms + [k for k in known if facts.get(k)]][:10],
-        associated_symptoms=[n for n in new if n not in symptoms][:15],
+        associated_symptoms=[short[n] for n in new if n not in symptoms][:15],
         pertinent_negatives=denied[:15],
         current_medications=[x for x in _tidy(detail.medications) if _grounded(x, said)][:15],
         reported_allergies=[x for x in _tidy(detail.allergies) if _grounded(x, said)][:15],
