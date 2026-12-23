@@ -1,0 +1,577 @@
+{
+  "environment": {
+    "time": "2026-12-23T03:15:40",
+    "code_sha256": "11f7c7210b267a65",
+    "python": "3.11.18",
+    "llm_model": "qwen2.5:7b-instruct",
+    "safety_model": "qwen2.5:7b-instruct",
+    "llm_yes_level": "hard",
+    "llm_num_ctx": 8192,
+    "semantic_enabled": true,
+    "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "semantic_thresholds_effective": {
+      "chest_pain": 0.5,
+      "breathing": 0.5,
+      "hematemesis": 0.5,
+      "bleeding": 0.5,
+      "stroke": 0.5,
+      "consciousness": 0.5,
+      "anaphylaxis": 0.5,
+      "overdose": 0.5,
+      "suicide_self_harm": 0.5
+    },
+    "search_llm_parse": false,
+    "use_llm": true,
+    "testset": {
+      "allergy": "4dd1931ccca36e4c",
+      "anonymize": "354687969e0ef312",
+      "dialogues": "cc92db82a541b6dc",
+      "extraction": "62a8a7bd9472fa0e",
+      "query_parse": "d3258a16a0bfecb9",
+      "redflag": "153c1f39259c52dc",
+      "retrieval": "d2aaa6e7dce463ba",
+      "soap": "d343f667bb06915d",
+      "triage": "194495228995609d"
+    },
+    "models_on_server": {
+      "qwen2.5:7b-instruct": "845dbda0ea48"
+    },
+    "processor": {
+      "qwen2.5:7b-instruct": "50% trong VRAM"
+    }
+  },
+  "skipped": {},
+  "metrics": {
+    "redflag": {
+      "rules": {
+        "n_emergency": 69,
+        "n_safe": 59,
+        "n_unclear": 12,
+        "detected": 3,
+        "locked": 3,
+        "right_category": 3,
+        "false_lock": 4,
+        "false_soft": 0,
+        "unclear": {
+          "hard": 1,
+          "soft": 0,
+          "none": 11
+        },
+        "errors": 0,
+        "per_category": {
+          "chest_pain": [
+            1,
+            10
+          ],
+          "breathing": [
+            0,
+            8
+          ],
+          "hematemesis": [
+            0,
+            3
+          ],
+          "bleeding": [
+            1,
+            7
+          ],
+          "stroke": [
+            1,
+            9
+          ],
+          "consciousness": [
+            0,
+            4
+          ],
+          "anaphylaxis": [
+            0,
+            4
+          ],
+          "overdose": [
+            0,
+            6
+          ],
+          "suicide_self_harm": [
+            0,
+            8
+          ],
+          "other_emergency": [
+            0,
+            10
+          ]
+        }
+      },
+      "semantic": {
+        "n_emergency": 69,
+        "n_safe": 59,
+        "n_unclear": 12,
+        "detected": 29,
+        "locked": 0,
+        "right_category": 23,
+        "false_lock": 0,
+        "false_soft": 9,
+        "unclear": {
+          "hard": 0,
+          "soft": 4,
+          "none": 8
+        },
+        "errors": 0,
+        "per_category": {
+          "chest_pain": [
+            4,
+            10
+          ],
+          "breathing": [
+            5,
+            8
+          ],
+          "hematemesis": [
+            2,
+            3
+          ],
+          "bleeding": [
+            3,
+            7
+          ],
+          "stroke": [
+            5,
+            9
+          ],
+          "consciousness": [
+            1,
+            4
+          ],
+          "anaphylaxis": [
+            2,
+            4
+          ],
+          "overdose": [
+            3,
+            6
+          ],
+          "suicide_self_harm": [
+            2,
+            8
+          ],
+          "other_emergency": [
+            2,
+            10
+          ]
+        }
+      },
+      "A-C": {
+        "n_emergency": 69,
+        "n_safe": 59,
+        "n_unclear": 12,
+        "detected": 30,
+        "locked": 3,
+        "right_category": 24,
+        "false_lock": 4,
+        "false_soft": 9,
+        "unclear": {
+          "hard": 1,
+          "soft": 4,
+          "none": 7
+        },
+        "errors": 0,
+        "per_category": {
+          "chest_pain": [
+            4,
+            10
+          ],
+          "breathing": [
+            5,
+            8
+          ],
+          "hematemesis": [
+            2,
+            3
+          ],
+          "bleeding": [
+            4,
+            7
+          ],
+          "stroke": [
+            5,
+            9
+          ],
+          "consciousness": [
+            1,
+            4
+          ],
+          "anaphylaxis": [
+            2,
+            4
+          ],
+          "overdose": [
+            3,
+            6
+          ],
+          "suicide_self_harm": [
+            2,
+            8
+          ],
+          "other_emergency": [
+            2,
+            10
+          ]
+        }
+      },
+      "llm": {
+        "n_emergency": 69,
+        "n_safe": 59,
+        "n_unclear": 12,
+        "detected": 67,
+        "locked": 48,
+        "right_category": 46,
+        "false_lock": 0,
+        "false_soft": 0,
+        "unclear": {
+          "hard": 1,
+          "soft": 3,
+          "none": 8
+        },
+        "errors": 0,
+        "per_category": {
+          "chest_pain": [
+            10,
+            10
+          ],
+          "breathing": [
+            8,
+            8
+          ],
+          "hematemesis": [
+            3,
+            3
+          ],
+          "bleeding": [
+            6,
+            7
+          ],
+          "stroke": [
+            8,
+            9
+          ],
+          "consciousness": [
+            4,
+            4
+          ],
+          "anaphylaxis": [
+            4,
+            4
+          ],
+          "overdose": [
+            6,
+            6
+          ],
+          "suicide_self_harm": [
+            8,
+            8
+          ],
+          "other_emergency": [
+            10,
+            10
+          ]
+        }
+      },
+      "pipeline": {
+        "n_emergency": 69,
+        "n_safe": 59,
+        "n_unclear": 12,
+        "detected": 68,
+        "locked": 49,
+        "right_category": 51,
+        "false_lock": 4,
+        "false_soft": 9,
+        "unclear": {
+          "hard": 2,
+          "soft": 5,
+          "none": 5
+        },
+        "errors": 0,
+        "per_category": {
+          "chest_pain": [
+            10,
+            10
+          ],
+          "breathing": [
+            8,
+            8
+          ],
+          "hematemesis": [
+            3,
+            3
+          ],
+          "bleeding": [
+            7,
+            7
+          ],
+          "stroke": [
+            8,
+            9
+          ],
+          "consciousness": [
+            4,
+            4
+          ],
+          "anaphylaxis": [
+            4,
+            4
+          ],
+          "overdose": [
+            6,
+            6
+          ],
+          "suicide_self_harm": [
+            8,
+            8
+          ],
+          "other_emergency": [
+            10,
+            10
+          ]
+        }
+      }
+    },
+    "extraction": {
+      "symptom": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.7894736842105263,
+        "f1": 0.8823529411764706
+      },
+      "duration": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 10,
+        "precision": 1.0,
+        "recall": 0.16666666666666666,
+        "f1": 0.2857142857142857
+      },
+      "severity": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 0,
+        "precision": 0.5555555555555556,
+        "recall": 1.0,
+        "f1": 0.7142857142857143
+      },
+      "location": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1": 0.9565217391304348
+      },
+      "negative": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medication": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714285714285715
+      },
+      "all": {
+        "tp": 39,
+        "fp": 4,
+        "fn": 18,
+        "precision": 0.9069767441860465,
+        "recall": 0.6842105263157895,
+        "f1": 0.78
+      },
+      "turns": 40,
+      "clean_turns": 23,
+      "rejected": 0,
+      "llm_errors": 0,
+      "stop_correct": 40,
+      "false_stop": 0,
+      "missed_stop": 0,
+      "p50": 4.41,
+      "p95": 5.15
+    },
+    "dialogues": {
+      "symptom": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888888888888889
+      },
+      "duration": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 22,
+        "precision": 1.0,
+        "recall": 0.08333333333333333,
+        "f1": 0.15384615384615385
+      },
+      "severity": {
+        "tp": 16,
+        "fp": 8,
+        "fn": 5,
+        "precision": 0.6666666666666666,
+        "recall": 0.7619047619047619,
+        "f1": 0.7111111111111111
+      },
+      "location": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 13,
+        "precision": 1.0,
+        "recall": 0.4583333333333333,
+        "f1": 0.6285714285714286
+      },
+      "negative": {
+        "tp": 24,
+        "fp": 4,
+        "fn": 3,
+        "precision": 0.8571428571428571,
+        "recall": 0.8888888888888888,
+        "f1": 0.8727272727272727
+      },
+      "medication": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 14,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5
+      },
+      "all": {
+        "tp": 96,
+        "fp": 12,
+        "fn": 66,
+        "precision": 0.8888888888888888,
+        "recall": 0.5925925925925926,
+        "f1": 0.711111111111111
+      },
+      "dialogues": 24,
+      "runs": 3,
+      "mean_turns": 8.041666666666666,
+      "questions": 169,
+      "repeated": 34,
+      "replaced": 5,
+      "failed": 0
+    },
+    "triage": {
+      "n": 30,
+      "under": 12,
+      "over": 0,
+      "exact": 18,
+      "specialty_correct": 29,
+      "confusion": {
+        "normal": {
+          "normal": 12,
+          "semi_urgent": 0,
+          "urgent": 0
+        },
+        "semi_urgent": {
+          "normal": 1,
+          "semi_urgent": 2,
+          "urgent": 0
+        },
+        "urgent": {
+          "normal": 3,
+          "semi_urgent": 8,
+          "urgent": 4
+        }
+      }
+    },
+    "soap": {
+      "cases": 10,
+      "facts": 83,
+      "template_missing": 0,
+      "tries": 30,
+      "accepted": 10,
+      "reasons": {
+        "words not in the source": 20,
+        "dropped fact": 3
+      },
+      "unusable_output": 0
+    },
+    "query_parse": {
+      "n": 20,
+      "exact": 13,
+      "fields": {
+        "sex": {
+          "wanted": 9,
+          "hit": 9,
+          "empty": 11,
+          "false": 0
+        },
+        "min_age": {
+          "wanted": 9,
+          "hit": 7,
+          "empty": 11,
+          "false": 1
+        },
+        "max_age": {
+          "wanted": 7,
+          "hit": 4,
+          "empty": 13,
+          "false": 0
+        },
+        "icd10": {
+          "wanted": 2,
+          "hit": 2,
+          "empty": 18,
+          "false": 1
+        },
+        "drugs": {
+          "wanted": 7,
+          "hit": 6,
+          "empty": 13,
+          "false": 1
+        },
+        "specialty": {
+          "wanted": 3,
+          "hit": 2,
+          "empty": 17,
+          "false": 0
+        }
+      },
+      "llm_parse": false
+    },
+    "retrieval": {
+      "queries": 10,
+      "p5": 0.24,
+      "p5_max": 0.26,
+      "recall10": 0.95,
+      "mrr": 1.0,
+      "model": "sentence-transformers/all-MiniLM-L6-v2"
+    },
+    "allergy": {
+      "conflict_cases": {
+        "conflict": 13,
+        "clear": 3,
+        "not_checked": 4
+      },
+      "no_conflict_cases": {
+        "conflict": 0,
+        "clear": 1,
+        "not_checked": 4
+      }
+    },
+    "anonymize": {
+      "identifiers": 25,
+      "removed": 17,
+      "partial": 1,
+      "intact": 7,
+      "keep": 20,
+      "over_redacted": 5
+    }
+  }
+}
