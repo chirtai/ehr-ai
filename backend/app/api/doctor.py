@@ -5,7 +5,7 @@ from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, or_, text, update
+from sqlalchemy import and_, case, func, or_, text, update
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -13,7 +13,7 @@ from app.crypto import decrypt_text
 from app.db import models as m
 from app.db.session import get_db
 from app.deps import require_roles
-from app.services import clinical, soap, terminology, vector
+from app.services import clinical, soap, terminology, triage, vector
 from app.services.audit import log_action
 from app.services.context import _age
 
@@ -50,6 +50,27 @@ def _editable(db: Session, encounter_id: uuid.UUID, user: m.User) -> m.Encounter
 
 
 # ---------------- Queue ----------------
+QUEUE_LIMIT = 300
+
+
+def _queue_score(enc: m.Encounter) -> int | None:
+    """An unfinished intake has no score yet. A self-harm warning must not wait for one."""
+    if enc.triage_score is None and enc.red_flag_type == "suicide_self_harm":
+        return triage.URGENT_AT
+    return enc.triage_score
+
+
+def _queue_order(now: datetime):
+    """The same priority as _queue_score + clinical.queue_priority, in SQL: the cases must be
+    ordered before QUEUE_LIMIT cuts the list, or an urgent one could be dropped."""
+    unscored = case((m.Encounter.red_flag_type == "suicide_self_harm", triage.URGENT_AT), else_=50)
+    priority = func.coalesce(m.Encounter.triage_score, unscored)
+    if settings.queue_aging_per_10min > 0:
+        waited = func.floor(func.extract("epoch", now - m.Encounter.created_at) / 600)
+        priority += func.least(waited * settings.queue_aging_per_10min, settings.queue_aging_cap)
+    return priority.desc(), m.Encounter.created_at
+
+
 @router.get("/queue")
 def queue(specialty: str | None = Query(default=None, max_length=40),
           user: m.User = Depends(doctor_only), db: Session = Depends(get_db)):
@@ -63,13 +84,13 @@ def queue(specialty: str | None = Query(default=None, max_length=40),
     if specialty:                # a case without a specialty yet must not disappear behind the filter
         q = q.filter(or_(m.Encounter.specialty == specialty, m.Encounter.specialty.is_(None)))
     now, items = _now(), []
-    for enc, p, doctor_name in q.limit(300).all():
+    for enc, p, doctor_name in q.order_by(*_queue_order(now)).limit(QUEUE_LIMIT).all():
         wait = (now - enc.created_at).total_seconds() / 60
         reasons = [r for r in (enc.triage_reasons or []) if isinstance(r, dict) and r.get("points")]
         items.append({
             "id": str(enc.id), "status": enc.status,
             "triage_score": enc.triage_score, "triage_level": enc.triage_level,
-            "priority": clinical.queue_priority(enc.triage_score, wait,
+            "priority": clinical.queue_priority(_queue_score(enc), wait,
                                                 settings.queue_aging_per_10min,
                                                 settings.queue_aging_cap),
             "specialty": enc.specialty, "red_flag_level": enc.red_flag_level,
@@ -78,7 +99,6 @@ def queue(specialty: str | None = Query(default=None, max_length=40),
             "patient_name": _name(p), "age": _age(p.dob), "sex": p.sex,
             "why": [f"{r['factor']} +{r['points']}" for r in reasons],
         })
-    items.sort(key=lambda i: (-i["priority"], i["created_at"]))
     return items       # not audited per call: the page polls; opening a record IS audited
 
 
