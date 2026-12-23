@@ -219,16 +219,30 @@ Checked on 2026-12-23 against an empty database: migrations, seeding, server sta
 walkthrough in a browser: four chats, one of them completed, then the doctor queue and one claimed case.
 The model had been downloaded earlier, so the `ollama pull` step was not run that day.
 
-### 6.4 Optional data (not verified)
+### 6.4 Optional data
 
 Terminology files are not included in this repository. Download them from their publishers under
 their own licences, then run from `backend/`:
 
 ```bash
 python -m scripts.load_terminology icd10 <icd102019en.xml>
-python -m scripts.load_terminology chv <CHV_concepts_terms.tsv>
+python -m scripts.load_terminology chv <CHV_concepts_terms.tsv> <stop_concepts.tsv> <incorrect_mappings.tsv>
 python -m scripts.load_rxnorm <rxnorm_folder_with_RRF_files>
 ```
+
+The last two CHV files are optional. The full RxNorm release needs a free UMLS licence; the "Current Prescribable
+Content" subset does not.
+
+Checked on 2026-12-24 (Linux) with ICD-10 2019, CHV 2011 and a full RxNorm release:
+
+| Source | Concepts | Terms | Relations |
+|---|---|---|---|
+| ICD-10 | 12,303 | 12,303 | 10,213 |
+| CHV | 57,812 | 155,788 | 0 |
+| RxNorm | 77,647 | 89,501 | 132,719 |
+
+Sample lookups of diagnoses, drugs, active ingredients and lay terms were run through the service functions. The search
+boxes of the doctor portal have not been tried with this data.
 
 The spelling correction for emergency words uses `backend/app/data/redflag_terms.txt`, which is in the
 repository. A larger optional word list, `medical_vocab.txt`, is ignored by git and can be generated with
@@ -441,7 +455,9 @@ Except for SOAP, these are baseline numbers and the modules have not changed sin
 - `/health` always returns HTTP 200, even when a service is down, and does not check Ollama.
 - Login attempts are limited per email address, so one person can lock another person's account out.
 - The login and doctor routes have no HTTP-level tests.
-- Loading terminology data, the full system on Windows, a full nightly run and Airflow are not verified.
+- 133 ICD-10 group codes, such as `E11`, are marked as final codes, so the diagnosis search also offers codes that are too
+  general.
+- The full system on Windows, a full nightly run and Airflow are not verified.
 
 ## 10. Future improvements
 
