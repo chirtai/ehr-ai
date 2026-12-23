@@ -1,4 +1,4 @@
-# NOT TESTED by the author: build it, then read the first error if there is one.
+# EXPERIMENTAL: never built or run. If the build fails, read the first error.
 FROM apache/airflow:latest
 # ^ pin a version once it works, so a new release cannot surprise you
 

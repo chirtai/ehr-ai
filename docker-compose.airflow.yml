@@ -1,4 +1,4 @@
-# NOT TESTED by the author. Use it together with the main file:
+# EXPERIMENTAL: this image has never been built or run. Use it together with the main file:
 #   docker compose -f docker-compose.yml -f docker-compose.airflow.yml up -d --build airflow
 services:
   airflow:
@@ -14,7 +14,7 @@ services:
       BACKUP_DIR: /backups
     command: standalone                 # one container with everything: fine for a demo
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./backend:/opt/backend:ro
