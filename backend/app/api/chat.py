@@ -14,7 +14,7 @@ from app.deps import require_roles
 from app.services import guard, interview, llm_safety, safety, screening, triage, soap
 from app.services.audit import log_action
 from app.services.context import load_patient_context
-from app.services.red_flag import Flag, emergency_message
+from app.services.red_flag import Flag, crisis_message, emergency_message
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/encounters", tags=["chat"])
@@ -39,9 +39,9 @@ def _own_encounter(db: Session, encounter_id: uuid.UUID, user: m.User) -> m.Enco
     return enc
 
 
-def _locked_response() -> JSONResponse:
-    return JSONResponse(status_code=423, content={
-        "locked": True, "message": emergency_message()})
+def _locked_response(enc: m.Encounter) -> JSONResponse:
+    message = crisis_message() if enc.red_flag_type == "suicide_self_harm" else emergency_message()
+    return JSONResponse(status_code=423, content={"locked": True, "message": message})
 
 
 def _unavailable_detail() -> str:
@@ -75,7 +75,9 @@ def _apply_soft(db: Session, enc: m.Encounter, flag: Flag, user: m.User,
     """
     first = enc.red_flag_level is None
     enc.red_flag = True
-    if first:
+    # Triage and the queue rank self-harm higher, so it must not stay hidden behind an earlier
+    # warning. Every warning is kept in the chat log below.
+    if first or flag.category == "suicide_self_harm":
         enc.red_flag_level = "soft"
         enc.red_flag_type = flag.category
         enc.red_flag_source = flag.source
@@ -165,7 +167,7 @@ def submit_screening(encounter_id: uuid.UUID, body: ScreeningIn, request: Reques
                      db: Session = Depends(get_db)):
     enc = _own_encounter(db, encounter_id, user)
     if enc.status == "emergency":
-        return _locked_response()
+        return _locked_response(enc)
     if enc.status != "intake" or enc.screening_done:
         raise HTTPException(409, "Screening already completed")
     try:
@@ -202,7 +204,7 @@ def send_message(encounter_id: uuid.UUID, body: MessageIn, request: Request,
 def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
                      request: Request, background: BackgroundTasks):
     if enc.status == "emergency":
-        return _locked_response()
+        return _locked_response(enc)
     if enc.status != "intake":
         raise HTTPException(409, "This intake has already been completed")
     if not enc.screening_done:

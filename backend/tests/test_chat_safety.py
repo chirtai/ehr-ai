@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from app.api import chat
 from app.config import settings
 from app.services import llm
+from app.services.red_flag import crisis_message, emergency_message
 from tests.fakes import ScriptedChat
 
 
@@ -130,3 +131,31 @@ def test_switched_off_downgrade_locks_without_calling_the_llm(run, monkeypatch):
     monkeypatch.setattr(settings, "llm_rule_downgrade", False)
     out = run("I nearly fainted but I am fine", verdict("no"))
     assert out.locked[0].source == "regex" and out.llm.calls == []
+
+
+def flagged(category, **fields):
+    return SimpleNamespace(**{**dict(id="e1", patient_id="p1", status="intake", screening_done=True,
+                                     red_flag=True, red_flag_level="soft", red_flag_type=category,
+                                     red_flag_source="semantic"), **fields})
+
+
+def test_self_harm_warning_replaces_an_earlier_category(run):
+    out = run("I am not suicidal", verdict("no"), enc=flagged("breathing"))
+    assert not out.locked
+    assert (out.enc.red_flag_type, out.enc.red_flag_source) == ("suicide_self_harm", "regex")
+    assert out.enc.red_flag_level == "soft"
+
+
+def test_other_warning_does_not_replace_self_harm(run):
+    out = run("I nearly fainted but I am fine", verdict("no"), enc=flagged("suicide_self_harm"))
+    assert (out.enc.red_flag_type, out.enc.red_flag_source) == ("suicide_self_harm", "semantic")
+
+
+@pytest.mark.parametrize("category,message", [
+    ("suicide_self_harm", crisis_message()),
+    ("breathing", emergency_message()),
+])
+def test_message_to_a_locked_chat_repeats_the_right_advice(run, category, message):
+    out = run("hello?", enc=flagged(category, status="emergency", red_flag_level="hard"))
+    assert out.response.status_code == 423
+    assert json.loads(out.response.body) == {"locked": True, "message": message}
