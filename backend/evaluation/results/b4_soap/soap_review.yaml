@@ -1,0 +1,349 @@
+# Grade each rewrite: compare `rewrite` with `facts`.
+# verdict: ok (correct and complete) | wrong_meaning (wrong or added information) | missing_info (lost information)
+# Then run: python -m evaluation.run --score-soap <path to this file>
+- case: so-01
+  runs:
+  - 1
+  - 2
+  - 3
+  facts: 'Reported symptoms: stomach pain (duration 4 days; severity 6/10; location upper abdomen; modifiers
+    worse after meals).
+
+    Associated symptoms: nausea.
+
+    Patient denies: vomiting, black stools.
+
+    Current medications: omeprazole.
+
+    Per chart: 52-year-old male. Chronic conditions: Hypertension. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports stomach pain for 4 days, severity 6/10, located in the upper abdomen, worse
+    after meals. Associated with nausea. Denies vomiting and black stools. Reports current medications
+    include omeprazole. Per chart: 52-year-old male with chronic hypertension. No recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-02
+  runs:
+  - 1
+  - 2
+  - 3
+  facts: 'Reported symptoms: ankle pain (duration since yesterday; severity 5/10; location left ankle).
+
+    Associated symptoms: swelling.
+
+    Patient denies: numbness.
+
+    Current medications: not collected.
+
+    Per chart: 23-year-old female. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports ankle pain since yesterday, severity 5/10, located in the left ankle. Denies
+    numbness. Current medications not collected. Per chart: 23-year-old female with no recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-03
+  runs:
+  - 1
+  - 2
+  facts: 'Reported symptoms: cough (duration 10 days; severity 4/10); sore throat (duration 10 days; severity
+    3/10).
+
+    Patient denies: fever, chest pain.
+
+    Current medications: cough syrup.
+
+    Per chart: 67-year-old male. Chronic conditions: COPD, Diabetes. Allergies: Aspirin - wheeze.'
+  rewrite: 'Patient reports a cough for 10 days, severity 4/10, and a sore throat for 10 days, severity
+    3/10. Denies fever and chest pain. Reports current use of cough syrup. Per chart: 67-year-old male
+    with chronic conditions COPD and Diabetes, and an allergy to Aspirin - wheeze.'
+  verdict: null
+  note: ''
+- case: so-03
+  runs:
+  - 3
+  facts: 'Reported symptoms: cough (duration 10 days; severity 4/10); sore throat (duration 10 days; severity
+    3/10).
+
+    Patient denies: fever, chest pain.
+
+    Current medications: cough syrup.
+
+    Per chart: 67-year-old male. Chronic conditions: COPD, Diabetes. Allergies: Aspirin - wheeze.'
+  rewrite: 'Patient reports a cough for 10 days, severity 4/10, and a sore throat for 10 days, severity
+    3/10. Denies fever and chest pain. Reports current medications include cough syrup. Per chart: 67-year-old
+    male with chronic conditions COPD and Diabetes, and an allergy to Aspirin - wheeze.'
+  verdict: null
+  note: ''
+- case: so-04
+  runs:
+  - 1
+  - 2
+  - 3
+  facts: 'Reported symptoms: headache (duration 2 days; severity 8/10; location right side).
+
+    Associated symptoms: light sensitivity, nausea.
+
+    Patient denies: weakness.
+
+    Current medications: sumatriptan, paracetamol.
+
+    Per chart: 36-year-old female. Family history: Mother: migraine. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports a headache for 2 days, severity 8/10, located on the right side. Associated
+    symptoms include light sensitivity and nausea. Denies weakness. Current medications include sumatriptan
+    and paracetamol. Per chart: 36-year-old female with a family history of migraine; no recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-05
+  runs:
+  - 1
+  - 3
+  facts: 'Reported symptoms: fever (duration 1 day; modifiers up to 39).
+
+    Associated symptoms: poor appetite.
+
+    Patient denies: rash.
+
+    Current medications: not collected.
+
+    Per chart: 3-year-old male. Allergies: Penicillin - hives.'
+  rewrite: 'Patient reports fever for 1 day, up to 39. Denies rash. Associated symptoms include poor appetite.
+    Current medications not collected. Per chart: 3-year-old male with a history of Penicillin allergy
+    - hives.'
+  verdict: null
+  note: ''
+- case: so-05
+  runs:
+  - 2
+  facts: 'Reported symptoms: fever (duration 1 day; modifiers up to 39).
+
+    Associated symptoms: poor appetite.
+
+    Patient denies: rash.
+
+    Current medications: not collected.
+
+    Per chart: 3-year-old male. Allergies: Penicillin - hives.'
+  rewrite: 'Patient reports a fever for 1 day, up to 39. Denies rash. Associated symptoms include poor
+    appetite. Current medications not collected. Per chart: 3-year-old male with a history of Penicillin
+    allergy - hives.'
+  verdict: null
+  note: ''
+- case: so-06
+  runs:
+  - 1
+  facts: 'Reported symptoms: itchy eyes (duration 3 weeks; severity 3/10).
+
+    Associated symptoms: sneezing.
+
+    Current medications: loratadine.
+
+    Per chart: 29-year-old female. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports itchy eyes for 3 weeks, severity 3/10. Associated symptom is sneezing. Reports
+    current medications include loratadine. Per chart: 29-year-old female with no recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-06
+  runs:
+  - 2
+  facts: 'Reported symptoms: itchy eyes (duration 3 weeks; severity 3/10).
+
+    Associated symptoms: sneezing.
+
+    Current medications: loratadine.
+
+    Per chart: 29-year-old female. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports itchy eyes for 3 weeks, severity 3/10. Associated symptom: sneezing. Reports
+    current medications: loratadine. Per chart: 29-year-old female with no recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-06
+  runs:
+  - 3
+  facts: 'Reported symptoms: itchy eyes (duration 3 weeks; severity 3/10).
+
+    Associated symptoms: sneezing.
+
+    Current medications: loratadine.
+
+    Per chart: 29-year-old female. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports itchy eyes for 3 weeks, severity 3/10. Associated symptom: sneezing. Reports
+    current medications include loratadine. Per chart: 29-year-old female with no recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-07
+  runs:
+  - 1
+  facts: 'Reported symptoms: tiredness (duration 2 months).
+
+    Patient denies: weight loss, night sweats.
+
+    Current medications: levothyroxine.
+
+    Per chart: 48-year-old female. Chronic conditions: Hypothyroidism. Past surgeries: Caesarean section
+    (2012). Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports tiredness for 2 months. Denies weight loss and night sweats. Current medications:
+    levothyroxine. Per chart: 48-year-old female with chronic hypothyroidism and a history of caesarean
+    section in 2012. Allergies: none recorded.'
+  verdict: null
+  note: ''
+- case: so-07
+  runs:
+  - 2
+  facts: 'Reported symptoms: tiredness (duration 2 months).
+
+    Patient denies: weight loss, night sweats.
+
+    Current medications: levothyroxine.
+
+    Per chart: 48-year-old female. Chronic conditions: Hypothyroidism. Past surgeries: Caesarean section
+    (2012). Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports tiredness for 2 months. Denies weight loss and night sweats. Reports current
+    medications of levothyroxine. Per chart: 48-year-old female with a history of hypothyroidism and a
+    past surgery of caesarean section in 2012. No recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-07
+  runs:
+  - 3
+  facts: 'Reported symptoms: tiredness (duration 2 months).
+
+    Patient denies: weight loss, night sweats.
+
+    Current medications: levothyroxine.
+
+    Per chart: 48-year-old female. Chronic conditions: Hypothyroidism. Past surgeries: Caesarean section
+    (2012). Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports tiredness for 2 months. Denies weight loss and night sweats. Current medications:
+    levothyroxine. Per chart: 48-year-old female with chronic hypothyroidism and a history of caesarean
+    section in 2012. No recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-08
+  runs:
+  - 1
+  facts: 'Reported symptoms: knee pain (duration 1 week; severity 7/10; location right knee; modifiers
+    worse on stairs).
+
+    Associated symptoms: stiffness.
+
+    Patient denies: fever.
+
+    Current medications: ibuprofen.
+
+    Per chart: 61-year-old male. Chronic conditions: Gout. Past surgeries: Appendectomy (1998). Allergies:
+    Sulfa - rash.'
+  rewrite: 'Patient reports knee pain for 1 week, severity 7/10, located in the right knee, worse on stairs.
+    Denies fever. Reports associated stiffness. Current medications include ibuprofen. Per chart: 61-year-old
+    male with chronic gout and a past surgery of appendectomy in 1998. Allergies include sulfa - rash.'
+  verdict: null
+  note: ''
+- case: so-08
+  runs:
+  - 2
+  - 3
+  facts: 'Reported symptoms: knee pain (duration 1 week; severity 7/10; location right knee; modifiers
+    worse on stairs).
+
+    Associated symptoms: stiffness.
+
+    Patient denies: fever.
+
+    Current medications: ibuprofen.
+
+    Per chart: 61-year-old male. Chronic conditions: Gout. Past surgeries: Appendectomy (1998). Allergies:
+    Sulfa - rash.'
+  rewrite: 'Patient reports knee pain for 1 week, severity 7/10, localized to the right knee, worse on
+    stairs. Denies fever. Reports associated stiffness. Current medications include ibuprofen. Per chart:
+    61-year-old male with a history of gout and a past appendectomy in 1998. Allergies include sulfa -
+    rash.'
+  verdict: null
+  note: ''
+- case: so-09
+  runs:
+  - 1
+  - 2
+  facts: 'Reported symptoms: insomnia (duration 6 weeks).
+
+    Associated symptoms: worry, irritability.
+
+    Patient denies: thoughts of self-harm.
+
+    Current medications: not collected.
+
+    Per chart: 33-year-old male. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports insomnia for 6 weeks, associated with worry and irritability. Denies thoughts
+    of self-harm. Current medications not collected. Per chart: 33-year-old male with no recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-09
+  runs:
+  - 3
+  facts: 'Reported symptoms: insomnia (duration 6 weeks).
+
+    Associated symptoms: worry, irritability.
+
+    Patient denies: thoughts of self-harm.
+
+    Current medications: not collected.
+
+    Per chart: 33-year-old male. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports insomnia for 6 weeks, associated with worry and irritability. Denies thoughts
+    of self-harm. Current medications are not collected. Per chart: 33-year-old male with no recorded
+    allergies.'
+  verdict: null
+  note: ''
+- case: so-10
+  runs:
+  - 1
+  facts: 'Reported symptoms: palpitations (duration about a month; severity 2/10).
+
+    Associated symptoms: mild dizziness.
+
+    Patient denies: fainting, shortness of breath.
+
+    Current medications: bisoprolol, atorvastatin.
+
+    Per chart: 72-year-old male. Chronic conditions: Atrial fibrillation, High cholesterol. Family history:
+    Father: heart attack. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports palpitations for about a month, severity 2/10. Associated with mild dizziness.
+    Denies fainting and shortness of breath. Current medications include bisoprolol and atorvastatin.
+    Per chart: 72-year-old male with atrial fibrillation and high cholesterol. Family history: father
+    had a heart attack. No recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-10
+  runs:
+  - 2
+  facts: 'Reported symptoms: palpitations (duration about a month; severity 2/10).
+
+    Associated symptoms: mild dizziness.
+
+    Patient denies: fainting, shortness of breath.
+
+    Current medications: bisoprolol, atorvastatin.
+
+    Per chart: 72-year-old male. Chronic conditions: Atrial fibrillation, High cholesterol. Family history:
+    Father: heart attack. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports palpitations for about a month, severity 2/10. Associated with mild dizziness.
+    Denies fainting and shortness of breath. Reports current medications: bisoprolol, atorvastatin. Per
+    chart: 72-year-old male with atrial fibrillation and high cholesterol. Family history: father had
+    a heart attack. No recorded allergies.'
+  verdict: null
+  note: ''
+- case: so-10
+  runs:
+  - 3
+  facts: 'Reported symptoms: palpitations (duration about a month; severity 2/10).
+
+    Associated symptoms: mild dizziness.
+
+    Patient denies: fainting, shortness of breath.
+
+    Current medications: bisoprolol, atorvastatin.
+
+    Per chart: 72-year-old male. Chronic conditions: Atrial fibrillation, High cholesterol. Family history:
+    Father: heart attack. Allergies: none recorded on the chart.'
+  rewrite: 'Patient reports palpitations for about a month, severity 2/10. Associated with mild dizziness.
+    Denies fainting and shortness of breath. Current medications include bisoprolol and atorvastatin.
+    Per chart: 72-year-old male with atrial fibrillation and high cholesterol. Family history includes
+    father with heart attack. No recorded allergies.'
+  verdict: null
+  note: ''
