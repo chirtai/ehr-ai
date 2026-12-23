@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -35,6 +34,7 @@ class Settings(BaseSettings):
     embed_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     semantic_enabled: bool = True
     semantic_soft: float = 0.50
+    semantic_thresholds: dict[str, float] = {}    # per category, JSON in .env; rest use semantic_soft
 
     soap_llm_polish: bool = True   # let the local LLM rewrite section S (validated, background)
 
@@ -57,14 +57,6 @@ class Settings(BaseSettings):
     research_k: int = 5
     abandon_after_hours: int = 6
 
-    
-    @property
-    def THRESHOLDS(self) -> dict[str, float]:
-        try:
-            return json.loads(self.semantic_thresholds)
-        except Exception:
-            return {}
-        
     
     @property
     def database_url(self) -> str:

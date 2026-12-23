@@ -30,7 +30,7 @@ def main():
         print(f"  sem={s:.2f}  {c or '-':18} {t}")
 
     print(f"\nDefault threshold: {settings.semantic_soft}; "
-          f"per-category: {semantic_flag.THRESHOLDS}")
+          f"per-category: {settings.semantic_thresholds}")
     print("thr  | held-out caught (rules OR soft) | negatives flagged soft")
     for thr in (0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.70):
         caught = sum(1 for r, c, e, s in rows if r or (s >= thr and c == e))

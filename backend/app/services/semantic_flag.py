@@ -65,7 +65,7 @@ _NEG_CLAUSE = re.compile(
 
 
 def threshold(cat: str) -> float:
-    return settings.THRESHOLDS.get(cat, settings.semantic_soft)
+    return settings.semantic_thresholds.get(cat, settings.semantic_soft)
 
 
 # [(clause, contains_negation)]

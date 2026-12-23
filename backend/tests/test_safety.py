@@ -1,6 +1,6 @@
 import pytest
 
-from app.config import settings
+from app.config import Settings, settings
 from app.services import safety, semantic_flag
 from app.services.text_norm import normalize
 from tests.cases import PARAPHRASES
@@ -38,3 +38,14 @@ def test_negation_filter_never_drops_suicide_phrases():
 def test_paraphrase_gets_some_score():
     best = semantic_flag.best_match("I feel like I am suffocating")
     assert best is not None and best[0] == "breathing"
+
+def test_thresholds_are_read_from_the_environment(monkeypatch):
+    # pydantic-settings merges this with a value in .env, so check one key only
+    monkeypatch.setenv("SEMANTIC_THRESHOLDS", '{"chest_pain": 0.99}')
+    assert Settings().semantic_thresholds["chest_pain"] == 0.99
+
+
+def test_category_threshold_falls_back_to_the_common_one(monkeypatch):
+    monkeypatch.setattr(settings, "semantic_thresholds", {"chest_pain": 0.45})
+    assert semantic_flag.threshold("chest_pain") == 0.45
+    assert semantic_flag.threshold("stroke") == settings.semantic_soft
