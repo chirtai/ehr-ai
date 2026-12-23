@@ -23,6 +23,8 @@ improve emergency detection and to write the documentation.
 - Ran and tested the application.
 - Reported the intake defects of 2026-12-23 from a test case (invented or missing data, repeated questions,
   a wrong emergency category, a contradictory allergy) and chose between the options for fixing them.
+- Chose the form of the 100-chat evaluation (whole chats, in English) and reviewed all 100 chats and their labels.
+- Collected the terminology files (ICD-10, CHV, RxNorm) and decided not to use two other datasets.
 - Wrote part of the code by hand. The specific files were not recorded.
 
 ## 4. Important AI-generated components
@@ -35,7 +37,7 @@ doctor portal, search, nightly jobs and frontend.
 
 - A review of the project structure and of where rules and the LLM are used.
 - The evaluation suite in `backend/evaluation/`, its test sentences **and their labels**. The student
-  asked the AI to label them; no person has verified the labels.
+  asked the AI to label them; no person has verified these labels.
 - Changes to emergency detection: per-category thresholds read from `.env`, category definitions in
   the classifier prompt, locking on a grounded `uncertain`, and lowering a rule lock when the LLM
   answers `no`. New and updated tests.
@@ -61,6 +63,14 @@ doctor portal, search, nightly jobs and frontend.
 - A second demo patient with an empty chart, new tests, new evaluation runs, and the matching updates of
   `README.md` and this file.
 
+**2026-12-23 to 2026-12-24, whole-chat evaluation** (Claude Code):
+
+- `backend/evaluation/journeys.py` and its unit tests, which run simulated patients through the real chat handler.
+- The 100 chats **and their labels** (`testset/journeys.yaml`). The student reviewed all of them and confirmed the labels.
+  During the run six labels were changed for a short time and changed back; the final labels are the ones locked before it.
+- The run, the error analysis, and the matching updates of `README.md` and this file.
+- A check of the data files the student added, before any use.
+
 Existing tests were changed together with the behaviour they describe, with the student's approval:
 `test_llm_no_never_removes_an_embedding_warning` and `test_finishes_when_core_complete_after_min_turns`
 were replaced by tests of the new rules, and other tests in `tests/test_interview.py` were adapted to the
@@ -72,7 +82,7 @@ Two existing tests in `tests/test_llm_safety.py` were changed to set
 
 ## 5. Prompt purposes
 
-Prompts for the earlier work were not recorded. The recorded prompts of 2026-12-22 and 2026-12-23
+Prompts for the earlier work were not recorded. The recorded prompts of 2026-12-22 to 2026-12-24
 asked the AI to:
 
 1. Explain the project, its structure, data flow and feature status.
@@ -85,6 +95,8 @@ asked the AI to:
 8. Find out why the intake invented severity, lost data, repeated questions and showed a wrong emergency and
    an unexpected allergy, plan the fixes, then implement them module by module.
 9. Explain where the penicillin allergy came from, and add a demo patient without it.
+10. List the current features, write 100 test chats like real patient messages and measure the accuracy.
+11. Check whether newly added data files are suitable, and explain how to get a UMLS licence.
 
 ## 6. Student modifications
 
@@ -98,16 +110,18 @@ the question topic while the LLM words it, where the AI had recommended fixed qu
 
 | Method | Result on 2026-12-23 |
 |---|---|
-| Unit tests (`pytest`) | 426 passed (Linux) |
+| Unit tests (`pytest`) | 446 passed (Linux, 2026-12-24) |
 | Semantic tests (`pytest -m semantic`) | 3 passed |
 | Database tests (`pytest -o addopts="" -m db`) | 24 passed, 2 skipped |
 | Running the server and using the chat and doctor pages in a browser with synthetic data (by script) | Done |
 | Two complete intakes through the running server's API after the intake changes, by script, with synthetic data | Done |
+| Evaluation of 100 whole chats (finished 2026-12-24) | 89/95 correct outcomes, 38/95 fully correct |
 | Evaluation suite, emergency detection and intake before and after | See section 8 of `README.md` |
 
 Limits of this validation:
 
 - Tests and evaluation data were largely written by the same AI that wrote the code.
-- Evaluation labels are not human-verified, and the test set had already been used to find errors.
+- Except for the 100 whole chats, which the student reviewed, evaluation labels are not human-verified. The older test sets
+  had already been used to find errors.
 - Known limitations remain (section 9 of `README.md`).
 - There has been no clinical validation.

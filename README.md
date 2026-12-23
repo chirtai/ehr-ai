@@ -249,7 +249,7 @@ Run from `backend/`:
 
 | Command | Needs | Result on 2026-12-23 |
 |---|---|---|
-| `pytest` | Nothing | 426 passed, 29 deselected (Linux) |
+| `pytest` | Nothing | 446 passed, 29 deselected (Linux, 2026-12-24) |
 | `pytest -m semantic` | Embedding model | 3 passed |
 | `pytest -o addopts="" -m db` | PostgreSQL | 24 passed, 2 skipped (`pg_dump` not installed, so backup and restore were not tested) |
 
@@ -258,6 +258,7 @@ Evaluation:
 ```bash
 python -m evaluation.run --check                # validate the test-set labels
 python -m evaluation.run --module redflag       # needs Ollama
+python -m evaluation.run --module journeys --runs 1   # 100 whole chats: about 2 hours on the CPU
 ```
 
 Each run writes to a new timestamped folder in `backend/evaluation/results/`. The reports already stored
@@ -310,9 +311,37 @@ Input: `I have had a sore throat for two days`
 
 ### Read this first
 
-- The labels were assigned by an LLM (Claude) and have **not** been checked by a person.
+- The labels were assigned by an LLM (Claude). Only those of the 100 whole chats were reviewed by a person (the
+  project owner). No review by a clinician is recorded for any of them.
 - The same LLM wrote the sentences after reading the code. All of them are synthetic.
 - The set was used to find errors before the changes, so the "after" numbers are likely optimistic.
+
+### Whole patient chats (100 simulated patients, 1 run, 2026-12-23 to 2026-12-24)
+
+Each chat goes through the real message handler: emergency detection, interview and triage together. Login, the safety
+screening questions, Redis and the SOAP draft are not part of this test. There are 70 safe chats, 25 emergencies and 5
+unclear chats that are reported apart.
+
+| Metric | Result | 95% interval |
+|---|---|---|
+| Correct outcome (emergency locked at the message that shows it, safe chat completed) | 89/95 (94%) | 87–97% |
+| Emergencies | 23/25 (92%) | 75–98% |
+| Safe chats | 66/70 (94%) | 86–98% |
+| Fully correct (outcome, every fact and priority) | **38/95 (40%)** | 31–50% |
+| Safe chats with a false warning | 12/70 (17%) | 10–28% |
+| Priority below / above the label | 5/66 / 13/66 | 3–17% / 12–31% |
+| Correct specialty | 53/66 (80%) | 69–88% |
+| All facts, precision / recall | 0.87 / 0.83 | |
+| Repeated questions | 0/462 | 0–1% |
+
+- **One emergency was missed** (`jr-083`): early pregnancy with severe one-sided pain and shoulder-tip pain got no warning
+  and normal priority. The other failure (`jr-095`) was locked one message earlier than the label expects.
+- All 24 locked emergencies were locked by the LLM. The rules matched none of these everyday wordings.
+- 12 of the 13 priorities that were too high came with a false warning. Five of those warnings were about self-harm, for
+  phrases such as "worse in the morning".
+- The patients follow a script, and the LLM that wrote the chats had read the code. The labels were locked before the run.
+
+Source: `c1_journeys/`.
 
 ### Emergency detection, before and after the changes (140 sentences: 69 emergency, 59 safe, 12 unclear)
 
@@ -385,7 +414,13 @@ Except for SOAP, these are baseline numbers and the modules have not changed sin
 
 - Two emergencies in the test set were missed in the last run: a brief speech problem that resolved, and
   vomit that looks like coffee grounds (see section 8).
-- Safe messages still raise warnings (4/59 on the test set), sometimes for the wrong emergency.
+- In the 100 whole chats, a possible ectopic pregnancy was missed and given normal priority.
+- When patients use everyday wording, emergency detection can depend on the LLM alone. If the LLM fails there, the patient
+  gets an error message with the emergency number instead of a locked chat.
+- Safe messages still raise warnings (4/59 single messages, 12/70 whole chats), sometimes for the wrong emergency. A
+  symptom from years ago or a denied one can also raise a warning.
+- What makes a symptom better or worse is sometimes stored as a new symptom, and a phrase that is not a time can be stored
+  as the duration.
 - When a patient gives two numbers ("8 yesterday, today more like 3"), the wrong one can be recorded.
 - Some findings are still lost, such as a complaint mentioned next to a denial ("not suicidal, only
   anxiety"). Each topic is asked once, so an unanswered topic stays open and is listed as not collected.
@@ -411,6 +446,8 @@ Except for SOAP, these are baseline numbers and the modules have not changed sin
 ## 10. Future improvements
 
 - Collect a human-written, human-labelled test set and re-measure.
+- Add pregnancy warning signs and everyday wordings to the emergency rules.
+- Reduce false self-harm warnings without missing real ones.
 - Have a clinician review the triage rules, emergency categories and allergy data.
 - Treat an LLM `no` that quotes the patient's words as uncertain, and measure the extra false alarms.
 - Teach triage more everyday wordings, and stop rejecting SOAP rewrites for harmless words.
