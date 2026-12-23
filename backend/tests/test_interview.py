@@ -34,7 +34,7 @@ COMPLETE = {"chief_complaint": "headache", "associated_symptoms": [], "pertinent
 
 def turn(monkeypatch, outputs, data=None, user_turns=1, text="hi"):
     fake = use(monkeypatch, *outputs)
-    r = interview.run_turn(history=[{"role": "user", "content": text}], context_text="<ctx/>",
+    r = interview.run_turn(history=[{"role": "user", "content": text}],
                            data=data or {}, last_question="q?", user_text=text,
                            user_turns=user_turns)
     return r, fake
@@ -119,8 +119,8 @@ def test_turn_saves_data_then_asks_question(monkeypatch):
 
 
 def test_bad_extraction_still_asks_next_question(monkeypatch):
-    r, _ = turn(monkeypatch, ["garbage", "garbage", "Where does it hurt?"])
-    assert r.reply == "Where does it hurt?" and r.data == {}
+    r, _ = turn(monkeypatch, ["garbage", "garbage", "What brings you in today?"])
+    assert r.reply == "What brings you in today?" and r.data == {"asked": ["chief_complaint"]}
 
 
 def test_forbidden_reply_replaced_by_deterministic_question(monkeypatch):
@@ -129,7 +129,8 @@ def test_forbidden_reply_replaced_by_deterministic_question(monkeypatch):
 
 
 def test_only_first_question_is_kept(monkeypatch):
-    r, _ = turn(monkeypatch, [ext(), "Thanks. How long has it lasted? And where does it hurt?"])
+    r, _ = turn(monkeypatch, [ext(), "Thanks. How long has it lasted? And where does it hurt?"],
+                data=data_with("headache"))
     assert r.reply == "Thanks. How long has it lasted?"
 
 
@@ -153,12 +154,13 @@ def test_wants_to_stop_ignored_on_first_turns_and_long_messages(monkeypatch):
     assert not r.done
 
 
-def test_finishes_when_core_complete_after_min_turns(monkeypatch):
-    r, _ = turn(monkeypatch, [ext()], data=COMPLETE, user_turns=interview.MIN_USER_TURNS)
-    assert r.done
-    r, _ = turn(monkeypatch, [ext(), "Where does it hurt?"], data=COMPLETE,
-                user_turns=interview.MIN_USER_TURNS - 1)
-    assert not r.done
+def test_finishes_only_when_every_topic_is_known_or_was_asked(monkeypatch):
+    # The core facts alone are not enough: medicines and allergies must still be asked
+    r, _ = turn(monkeypatch, [ext(), "Where does it hurt?"], data=COMPLETE, user_turns=6)
+    assert not r.done and r.data["asked"] == ["location"]
+    asked = {**COMPLETE, "asked": ["location", "associated", "medications", "allergies", "modifiers"]}
+    r, fake = turn(monkeypatch, [ext()], data=asked, user_turns=2, text="when I lie down")
+    assert r.done and len(fake.calls) == 2
 
 
 def test_turn_cap_forces_finish(monkeypatch):
@@ -277,3 +279,85 @@ def test_place_is_not_recorded_as_a_symptom(monkeypatch):
                          details=[{"about": "pain", "location": "left side, near the ribs"}]))
     upd = interview.extract("Where is it?", "left side, near the ribs", data_with("pain"))
     assert upd.associated_symptoms == [] and [s.name for s in upd.symptoms] == ["pain"]
+
+
+# ---------- choosing the question ----------
+def test_off_topic_question_is_replaced(monkeypatch):
+    r, _ = turn(monkeypatch, [ext(), "Do you have any other symptoms?"], data=data_with("cough"))
+    assert r.reply == interview.QUESTION_FOR["duration"] and r.data["asked"] == ["duration"]
+
+
+@pytest.mark.parametrize("topic,question,ok", [
+    *[(t, q, True) for t, q in interview.QUESTION_FOR.items() if t != "allergies"],
+    ("duration", "When did the cough start?", True),
+    ("duration", "How long have you had it, and does anything make it worse?", False),
+    ("severity", "How bad is the cough?", False),                       # a number needs its scale
+    ("associated", "Are there any other symptoms you're experiencing?", True),
+    ("associated", "Any other symptoms, such as fever?", False),        # must not suggest findings
+    ("allergies", "Are you allergic to any medicines?", True),
+    ("medications", "Are you allergic to any medicines?", False),
+    ("medications", "Are you taking any medicines for these symptoms?", False),
+])
+def test_on_topic(topic, question, ok):
+    assert interview.on_topic(question, topic) is ok
+
+
+@pytest.mark.parametrize("text,plain", [
+    ("no", True), ("No, nothing else", True), ("no thats all", True), ("I'm not taking anything", True),
+    ("none at the moment", True), ("not allergic to anything", True),
+    ("no, only aspirin", False), ("not for this, but I'm on the pill", False), ("I don't know", False),
+    ("no fever", False), ("paracetamol", False), ("that's all", False), ("", False),
+])
+def test_plain_no(text, plain):
+    assert interview.is_plain_no(text) is plain
+
+
+@pytest.mark.parametrize("topic", interview.NONE_FLAGS)
+def test_plain_no_closes_the_topic_without_extraction(monkeypatch, topic):
+    data = {**data_with("cough"), "asked": [topic]}
+    r, fake = turn(monkeypatch, ["How long have you had the cough?"], data=data, text="no thats all",
+                   user_turns=5)
+    assert r.data[interview.NONE_FLAGS[topic]] is True and topic not in interview.missing_items(r.data)
+    assert not r.done and len(fake.calls) == 1
+
+
+def test_no_to_another_topic_is_not_recorded_as_none(monkeypatch):
+    r, _ = turn(monkeypatch, [ext(), "x"], data={**data_with("cough"), "asked": ["duration"]}, text="no")
+    assert not set(interview.NONE_FLAGS.values()) & set(r.data)
+
+
+def test_later_finding_overrules_an_earlier_no():
+    data = {**data_with("cough"), "medications_none": True, "associated_none": True}
+    out = interview.merge_clinical(data, ClinicalUpdate(current_medications=["aspirin"]))
+    assert "medications_none" not in out and out["associated_none"] is True
+
+
+@pytest.mark.parametrize("name,asked", [("cough", False), ("tired", False), ("knee pain", True),
+                                        ("headache", True), ("swollen ankle", True)])
+def test_place_is_only_asked_when_it_makes_sense(name, asked):
+    assert ("location" in interview.missing_items(data_with(name))) is asked
+
+
+def test_cough_case_end_to_end(monkeypatch):
+    """The real case that repeated three questions and lost the duration, a symptom and a medicine.
+    The scripted model always asks the same question, so code alone must prevent repeats."""
+    steps = [("i cough and have runny nose", [ext(present=["cough", "runny nose"])]),
+             ("3 days maybe, idont remember", [ext(details=[
+                 {"about": n, "duration": "3 days maybe"} for n in ("cough", "runny nose")])]),
+             ("6", [ext(details=[{"about": n, "severity": 6} for n in ("cough", "runny nose")])]),
+             ("sneeze a lots also and feel tired all day", [ext(present=["sneeze a lots", "feel tired"])]),
+             ("paracetamol", [ext(medications=["paracetamol"])]),
+             ("no", []), ("no", [])]
+    data, question, replies = {}, "What brings you in today?", []
+    for n, (text, outputs) in enumerate(steps, 1):
+        use(monkeypatch, *outputs, "Do you have any other symptoms?")
+        r = interview.run_turn(history=[], data=data, last_question=question, user_text=text, user_turns=n)
+        data, question = r.data, r.reply
+        replies.append(r.reply)
+    assert r.done and len(set(replies)) == len(replies)
+    assert data["asked"] == ["duration", "severity", "associated", "medications", "allergies", "modifiers"]
+    assert data["symptoms"] == [{"name": "cough", "duration": "3 days maybe", "severity": 6},
+                                {"name": "runny nose"}]           # the fixed question is about the main problem
+    assert data["associated_symptoms"] == ["sneeze a lots", "feel tired"]
+    assert data["current_medications"] == ["paracetamol"]
+    assert data["allergies_none"] and data["modifiers_none"] and data["pertinent_negatives"] == []

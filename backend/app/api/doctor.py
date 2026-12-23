@@ -138,7 +138,8 @@ def case_detail(encounter_id: uuid.UUID, request: Request,
                         .order_by(m.MedicalHistory.id).all()]},
         "transcript": [{"role": t.role, "content": t.content, "at": t.created_at}
                        for t in rows(m.ChatMessage)],
-        "extracted": extracted.data if extracted else {},
+        # "asked" only steers the intake chat: it is not a finding
+        "extracted": {k: v for k, v in (extracted.data if extracted else {}).items() if k != "asked"},
         "soap": {"draft": note.ai_draft if note else None,
                  "final": note.final_version if note else None,
                  "verified_at": note.verified_at if note else None,

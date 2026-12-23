@@ -272,11 +272,9 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
     # 4) The interview: extract facts, then ask the next question (or finish)
     try:
         ctx = load_patient_context(db, enc.patient_id)
-        context_text = ctx["text"]
         row = db.get(m.ExtractedData, enc.id)
         turn = interview.run_turn(
             history=interview.build_messages(rows),
-            context_text=context_text,
             data=row.data if row else {},
             last_question=last_assistant or "",
             user_text=content,

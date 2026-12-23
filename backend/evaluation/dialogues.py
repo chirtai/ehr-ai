@@ -3,7 +3,6 @@ import re
 
 from app.api.chat import GREETING
 from app.services import interview
-from app.services.context import _to_prompt_text
 from evaluation import extraction
 from evaluation.common import SKIP, Result, rate, record_llm, table
 
@@ -13,6 +12,9 @@ RUNS = 3
 
 # Which scripted answer the patient gives, decided by the wording of the question (first match wins)
 ROUTES = [
+    # Before medications: "allergies to any medicines" is not a question about current medicines
+    ("allergies", r"allerg"),
+    ("modifiers", r"better|worse|reliev|trigger"),
     ("medications", r"medic|drug|pill|tablet|taking anything|treatment"),
     ("severity", r"scale|0 to 10|1 to 10|how bad|how severe|rate|intens|how strong"),
     ("duration", r"how long|when did|since when|start|began|begin|first notice"),
@@ -40,8 +42,6 @@ def check(items) -> list[str]:
 
 
 def converse(persona: dict) -> dict:
-    record = {"surgeries": [], "family": [], "allergies": [], **persona["record"]}
-    context = _to_prompt_text(record)
     rows = [type("Row", (), {"role": "assistant", "content": GREETING})()]
     data, question, message, asked = {}, GREETING, persona["opening"], []
     turns, done, failed = [], False, None
@@ -49,29 +49,29 @@ def converse(persona: dict) -> dict:
         rows.append(type("Row", (), {"role": "user", "content": message})())
         with record_llm() as calls:
             try:
-                t = interview.run_turn(history=interview.build_messages(rows), context_text=context,
-                                       data=data, last_question=question, user_text=message, user_turns=n)
+                t = interview.run_turn(history=interview.build_messages(rows), data=data,
+                                       last_question=question, user_text=message, user_turns=n)
             except Exception as e:
                 failed = f"{type(e).__name__}: {e}"
                 break
         data = t.data
         turn = {"patient": message, "reply": t.reply, "data": data,
-                "extract_raw": calls[0]["raw"] if calls else None,
+                "raw": [c["raw"] for c in calls],
                 "secs": round(sum(c["secs"] for c in calls), 1)}
         turns.append(turn)
         if t.done:
             done = True
             break
         item = route(t.reply)
-        model_text = (calls[-1]["raw"] or "").strip() if len(calls) > 1 else ""
-        fixed = set(interview.QUESTION_FOR.values()) | {interview.GENERIC_QUESTION}
+        model_text = (calls[-1]["raw"] or "").strip()       # a turn that goes on ends with the question
+        fixed = set(interview.QUESTION_FOR.values())
         turn.update(item=item,
                     repeated=item != "other" and (item in asked or item not in interview.missing_items(data)),
                     replaced=t.reply in fixed and t.reply not in model_text,
                     model_text=model_text)
         asked.append(item)
         rows.append(type("Row", (), {"role": "assistant", "content": t.reply})())
-        question, message = t.reply, persona["answers"][item]
+        question, message = t.reply, persona["answers"].get(item, persona["answers"]["other"])
     return {"turns": turns, "data": data, "done": done, "failed": failed}
 
 
