@@ -168,6 +168,16 @@ def check_rules(text: str) -> Flag | None:
                     return Flag(category, "hard", "regex", m.group(0), msg)
     return None # no pattern found by the rules
 
+# True if any self-harm or overdose pattern matches without a negation in front of it.
+# All matches count: "I am not suicidal but I took too many pills" is not a denial.
+def has_plain_critical_match(text: str) -> bool:
+    return any(not _is_negated(t, m.start())
+               for category in _NEVER_NEGATE
+               for t in text_variants(text)
+               for pat in _COMPILED[category]
+               for m in pat.finditer(t))
+
+
 def all_matches(text: str) -> list[tuple[str, str]]:
     found = []
     for category, patterns in _COMPILED.items():

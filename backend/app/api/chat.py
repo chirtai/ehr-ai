@@ -71,7 +71,7 @@ def _apply_soft(db: Session, enc: m.Encounter, flag: Flag, user: m.User,
     """Record a soft flag for the doctor. Return the warning text only when it should be shown.
 
     To limit alarm fatigue the warning is shown once per encounter, except for
-    self-harm which is always shown again.
+    self-harm and for a lifted rule lock, which are always shown again.
     """
     first = enc.red_flag_level is None
     enc.red_flag = True
@@ -84,7 +84,8 @@ def _apply_soft(db: Session, enc: m.Encounter, flag: Flag, user: m.User,
     db.commit()
     log_action(db, user.id, "red_flag_soft",
                f"encounter:{enc.id}:{flag.category}:{flag.source}", request)
-    if first or flag.category == "suicide_self_harm":
+    # A soft flag from the rules is a lifted lock: the advice to call must not be swallowed
+    if first or flag.category == "suicide_self_harm" or flag.source == "regex":
         return flag.message
     return None
 
@@ -222,32 +223,41 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
     for layer in result.layer_errors:            # a soft layer failed: record it, never hide it
         log_action(db, user.id, f"layer_error:{layer}", f"encounter:{enc.id}", request)
 
-    if result.flag and result.flag.level == "hard":
+    rule_hit = result.flag is not None and result.flag.level == "hard"
+    if rule_hit and not settings.llm_rule_downgrade:
         return _lock(db, enc, result.flag, user, request)
 
     warning = None
-    if result.flag:                               # soft flag from the embedding layer
+    if result.flag and not rule_hit:              # soft flag from the embedding layer
         warning = _apply_soft(db, enc, result.flag, user, request)
 
     rows = (db.query(m.ChatMessage).filter_by(encounter_id=enc.id)
             .order_by(m.ChatMessage.id).all())
     last_assistant = next((r.content for r in reversed(rows) if r.role == "assistant"), None)
 
-    # 3) Layer D: LLM safety classifier. It can only RAISE the alarm; failure = fail closed
+    # 3) Layer D: LLM safety classifier. An LLM that cannot answer = fail closed.
+    # After a rule hit it can only lift the lock, so the patient is not kept waiting long
+    judgement = None
     try:
-        llm_flag = llm_safety.classify(content, last_assistant)
+        judgement = llm_safety.judge(content, last_assistant,
+                                     timeout=settings.llm_rule_timeout if rule_hit else None)
     except Exception:
         log.exception("LLM safety classifier failed")
         db.add(m.ChatMessage(encounter_id=enc.id, role="system",
                              content="[LLM safety check unavailable for the previous message]"))
         db.commit()
         log_action(db, user.id, "llm_safety_error", f"encounter:{enc.id}", request)
+
+    flag = safety.combine(content, result.flag, judgement)
+    if flag and flag.level == "hard":
+        return _lock(db, enc, flag, user, request)
+    if judgement is None:
         raise HTTPException(503, detail=_unavailable_detail())
 
-    if llm_flag:
-        if llm_flag.level == "hard":
-            return _lock(db, enc, llm_flag, user, request)
-        warning = _apply_soft(db, enc, llm_flag, user, request) or warning
+    if flag and flag is not result.flag:          # not yet recorded in step 2
+        warning = _apply_soft(db, enc, flag, user, request) or warning
+    if judgement.flag and judgement.flag is not flag:      # both layers warned: record both
+        warning = _apply_soft(db, enc, judgement.flag, user, request) or warning
 
     # 4) The interview: extract facts, then ask the next question (or finish)
     try:

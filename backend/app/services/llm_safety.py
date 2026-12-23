@@ -1,5 +1,6 @@
 import re
 import logging
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel
@@ -91,6 +92,14 @@ class SafetyVerdict(BaseModel):
     emergency: Literal["yes", "uncertain", "no"]
     category: Literal[tuple(CATEGORIES)]
 
+@dataclass(frozen=True)
+class Judgement:
+    """Answer of layer D. The verdict is kept because "no flag" can also mean an ungrounded
+    "uncertain", which must not be read as the model saying the patient is safe."""
+    verdict: str                    # "yes" | "uncertain" | "no"
+    flag: Flag | None = None
+
+
 # Normalize and drop clause markers so a quote can span punctuation
 def _flat(text: str) -> str:
     return re.sub(r"\s+", " ", normalize(text).replace("|", " ")).strip()
@@ -110,10 +119,16 @@ def _clean(text: str, limit: int = 2000) -> str:
 
 
 def classify(message: str, last_assistant: str | None = None) -> Flag | None:
-    """Layer D. Returns a Flag (hard or soft) or None.
+    """Flag raised by layer D alone, or None. See judge() for failures."""
+    return judge(message, last_assistant).flag
+
+
+def judge(message: str, last_assistant: str | None = None,
+          timeout: float | None = None) -> Judgement:
+    """Layer D. Returns the verdict and its Flag (hard, soft or None).
 
     Raises on ANY failure (server down, timeout, invalid JSON, invalid values). The caller must
-    treat an exception as "not checked" and fail closed. This layer can only raise the alarm.
+    treat an exception as "not checked" and fail closed.
     """
     parts = []
     if last_assistant:
@@ -122,22 +137,23 @@ def classify(message: str, last_assistant: str | None = None) -> Flag | None:
 
     raw = llm.chat(model=settings.safety_model, system=SYSTEM,
                    messages=[{"role": "user", "content": "\n".join(parts)}],
-                   schema=SCHEMA, max_tokens=250, temperature=0.0)
+                   schema=SCHEMA, max_tokens=250, temperature=0.0, timeout=timeout)
     verdict = SafetyVerdict.model_validate_json(raw)     # raises if malformed -> fail closed
 
     if verdict.emergency == "no":
-        return None
+        return Judgement("no")
     if verdict.emergency == "uncertain" and not _grounded(
             verdict.evidence, message, last_assistant or ""):
         log.info("layer D ignored ungrounded 'uncertain': %s | evidence=%r",
                  verdict.reason[:100], verdict.evidence[:100])
-        return None
+        return Judgement("uncertain")
     category = verdict.category if verdict.category != "none" else "other_emergency"
     reason = f"{verdict.reason[:120]} | evidence: {verdict.evidence[:120]}"
 
     # "uncertain" must never be handled more strictly than "yes"
     if settings.llm_yes_level == "soft" or (
             verdict.emergency == "uncertain" and settings.llm_uncertain_level == "soft"):
-        return Flag(category, "soft", "llm", reason, soft_message(category))
+        return Judgement(verdict.emergency,
+                         Flag(category, "soft", "llm", reason, soft_message(category)))
     msg = crisis_message() if category == "suicide_self_harm" else emergency_message()
-    return Flag(category, "hard", "llm", reason, msg)
+    return Judgement(verdict.emergency, Flag(category, "hard", "llm", reason, msg))

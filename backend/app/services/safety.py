@@ -1,9 +1,10 @@
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from app.config import settings
 from app.services import semantic_flag
-from app.services.red_flag import Flag, check_rules, soft_message
+from app.services.llm_safety import Judgement
+from app.services.red_flag import Flag, check_rules, has_plain_critical_match, soft_message
 
 log = logging.getLogger(__name__)
 
@@ -33,3 +34,27 @@ def assess(text: str) -> Assessment:
             log.exception("semantic layer failed")
             result.layer_errors.append("semantic")
     return result
+
+
+# Self-harm and overdose need the sentence itself to deny them, not only the model's "no"
+def _may_lift_lock(message: str) -> bool:
+    return settings.llm_rule_downgrade and not has_plain_critical_match(message)
+
+
+def combine(message: str, first: Flag | None, judgement: Judgement | None) -> Flag | None:
+    """Merge the flag of layers A-C (`first`) with layer D. Pure function: the whole policy.
+
+    `judgement` is None when the LLM could not run. The caller must then fail closed unless
+    the returned flag is hard.
+    """
+    if first and first.level == "hard":
+        if judgement and judgement.verdict == "no" and _may_lift_lock(message):
+            return replace(first, level="soft", message=soft_message(first.category),
+                           matched=f"{first.matched} (lock lifted: LLM saw no emergency)")
+        return first
+    if judgement is None:
+        return first
+    llm_flag = judgement.flag
+    if llm_flag and llm_flag.level == "hard":
+        return llm_flag
+    return first or llm_flag

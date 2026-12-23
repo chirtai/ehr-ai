@@ -13,7 +13,7 @@ class LLMError(RuntimeError):
 
 
 def chat(*, model: str, system: str, messages: list[dict], schema: dict | None = None,
-         max_tokens: int = 300, temperature: float = 0.2) -> str:
+         max_tokens: int = 300, temperature: float = 0.2, timeout: float | None = None) -> str:
     """Single entry point to the local LLM. Returns the raw text of the answer.
 
     If `schema` (JSON Schema) is given, Ollama constrains decoding so the output is valid
@@ -38,7 +38,7 @@ def chat(*, model: str, system: str, messages: list[dict], schema: dict | None =
     started = time.monotonic()
     try:
         r = requests.post(f"{settings.llm_base_url.rstrip('/')}/api/chat",
-                          json=body, timeout=settings.llm_timeout)
+                          json=body, timeout=timeout or settings.llm_timeout)
         r.raise_for_status()
         content = r.json()["message"]["content"]
     except (requests.RequestException, KeyError, ValueError) as e:

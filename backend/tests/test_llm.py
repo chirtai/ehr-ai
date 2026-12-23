@@ -1,6 +1,7 @@
 import pytest
 import requests
 
+from app.config import settings
 from app.services import llm
 
 
@@ -45,3 +46,16 @@ def test_bad_payload_becomes_llmerror(monkeypatch):
     monkeypatch.setattr(requests, "post", lambda *a, **k: _Resp({"unexpected": 1}))
     with pytest.raises(llm.LLMError):
         llm.chat(model="m", system="s", messages=[])
+
+def test_timeout_defaults_to_the_setting_and_can_be_shortened(monkeypatch):
+    seen = []
+
+    def fake_post(url, json, timeout):
+        seen.append(timeout)
+        raise requests.ConnectionError("down")
+
+    monkeypatch.setattr(llm.requests, "post", fake_post)
+    for kwargs in ({}, {"timeout": 8.0}):
+        with pytest.raises(llm.LLMError):
+            llm.chat(model="m", system="s", messages=[], **kwargs)
+    assert seen == [settings.llm_timeout, 8.0]
