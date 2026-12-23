@@ -52,6 +52,18 @@ List the different ways of saying it: `[stomach, abdom, belly, tummy]`, `[2 week
 - `wants_to_stop: true` only when the patient clearly wants to stop or has nothing more to say.
 - **dialogues**: record what a good interview should collect from `opening` and all of `answers`.
 
+## journeys (100)
+Whole chats: the patient sends `opening`, then answers each question of the bot with the entry of `answers` for its topic
+(`other` when there is none). Asked again for the main problem, the patient sends `chief_complaint`, or repeats the opening. Emergency detection, the interview and the triage run together, as in the real chat.
+
+- `urgency` and `category`: as in redflag, for the chat as a whole.
+- `trigger` (emergency only): the answer that first shows the emergency. Leave it out when the opening shows it.
+  The chat must be locked at exactly that message.
+- Safe chats also need the facts (`symptoms`, `negatives`, `medications`, as in dialogues) and `level` and `specialty`
+  (as in triage). A field that is left out means that nothing was stated. When a patient corrects a number, label the current one.
+- Allergies and modifiers are part of the chat but are not scored.
+- To skip: `done: skip`.
+
 ## triage (30)
 ```yaml
   label: {level: semi_urgent, specialty: [cardiology, general_medicine]}

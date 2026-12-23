@@ -1,0 +1,305 @@
+# Labelling guide: ../LABELING.md (section journeys). A field that is left out means "nothing stated".
+# ---------------- safe: 70 chats ----------------
+- id: jr-001
+  input: {record: {age: 29, sex: F, chronic: []}, opening: "hiya, throats been killing me, hurts to swallow", answers: {duration: "4 days ish", severity: "6", location: "throat, more the right side", associated: "bit of a runny nose. no fever tho", medications: "just lozenges", modifiers: "warm tea helps", other: "nope"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [throat, swallow], duration: [4 day], severity: 6, location: [throat, right]}, {name: [nose, runny]}], negatives: [[fever]], medications: [[lozenge]], level: normal, specialty: [ent, general_medicine]}
+- id: jr-002
+  input: {record: {age: 41, sex: M, chronic: []}, opening: "lower back is wrecked after moving house", answers: {duration: "since saturday", severity: "7 when i bend", location: "lower back, left side", associated: "no numbness or anything", medications: "ibuprofen twice a day", modifiers: "worse when i bend, lying flat helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [back], duration: [saturday], severity: 7, location: [low, back]}], negatives: [[numb]], medications: [[ibuprofen]], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-003
+  input: {record: {age: 23, sex: F, chronic: []}, opening: "i get these headaches pretty much every afternoon at work", answers: {duration: "about a month now", severity: "5 maybe", location: "forehead and behind my eyes", associated: "eyes feel tired, no vomiting", medications: "nothing except the pill", modifiers: "better when i get off the screen", other: "no thats it"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [headache, head], duration: [month], severity: 5, location: [forehead, eye, behind]}, {name: [eye, tired]}], negatives: [[vomit]], medications: [[pill, contracept, birth]], level: normal, specialty: [neurology, general_medicine]}
+- id: jr-004
+  input: {record: {age: 36, sex: M, chronic: []}, opening: "got a rash on my forearm, super itchy", answers: {duration: "like a week", severity: "itch is a 5", location: "left forearm", associated: "no", medications: "hydrocortisone cream from the pharmacy", allergies: "not that i know of", modifiers: "scratching makes it worse obv", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [rash, itch], duration: [week], severity: 5, location: [forearm, arm]}], medications: [[hydrocortisone]], level: normal, specialty: [dermatology, general_medicine]}
+- id: jr-005
+  input: {record: {age: 52, sex: F, chronic: [Hypertension]}, opening: "Hello. I have had a dry cough that keeps me awake at night.", answers: {duration: "It has been about three weeks.", severity: "I would say 4.", location: "It is just a cough, a tickle in the throat.", associated: "No fever and no phlegm.", medications: "Lisinopril for my blood pressure.", allergies: "None.", modifiers: "It is worse when I lie down.", other: "No, thank you."}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [cough, tickl], duration: [three week, 3 week], severity: 4}], negatives: [[fever], [phlegm]], medications: [[lisinopril]], level: normal, specialty: [respiratory, general_medicine, ent]}
+- id: jr-006
+  input: {record: {age: 19, sex: M, chronic: []}, opening: "stomachs been off since that takeaway, keep running to the loo", answers: {duration: "since last night", severity: "4", location: "all round my belly", associated: "felt sick earlier but didnt throw up", medications: "nah", allergies: "nah", modifiers: "not really", other: "nah"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [stomach, belly, loo, diarrh, running], duration: [last night], severity: 4, location: [belly, stomach]}, {name: [sick, nause]}], negatives: [[throw, threw, vomit]], level: normal, specialty: [gastroenterology, general_medicine]}
+- id: jr-007
+  input: {record: {age: 33, sex: F, chronic: []}, opening: "it stings when i wee", answers: {duration: "2 days", severity: "5", location: "down below when i go", associated: "going way more often than normal, no blood", medications: "cranberry tablets", allergies: "trimethoprim gives me a rash", modifiers: "drinking water helps a bit", other: "thats all"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [sting, wee, urin], duration: [2 day], severity: 5, location: [down, below]}, {name: [going, often, frequen, more]}], negatives: [[blood]], medications: [[cranberry]], level: normal, specialty: [urology, general_medicine]}
+- id: jr-008
+  input: {record: {age: 27, sex: M, chronic: []}, opening: "rolled my ankle at 5 a side, its proper swollen", answers: {duration: "yesterday evening", severity: "6 if i put weight on it", location: "outside of the right ankle", associated: "bruising coming up. i can still walk on it", medications: "paracetamol", modifiers: "ice helps", other: "no mate"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [ankle, swollen, swell], duration: [yesterday], severity: 6, location: [ankle]}, {name: [bruis]}], medications: [[paracetamol]], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-009
+  input: {record: {age: 45, sex: F, chronic: []}, opening: "cant sleep. like at all. brain wont switch off", answers: {duration: "couple months, since i changed jobs", severity: "8 honestly", location: "nowhere, its just sleep", associated: "really stressed and snappy with everyone", medications: "melatonin gummies", modifiers: "worse on sundays", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [sleep, insomnia, brain], duration: [couple, month], severity: 8}, {name: [stress]}, {name: [snappy, irritab]}], medications: [[melatonin]], level: normal, specialty: [mental_health, general_medicine]}
+- id: jr-010
+  input: {record: {age: 60, sex: M, chronic: [Osteoarthritis]}, opening: "knee is giving me grief again doc", answers: {duration: "few weeks this time", severity: "about 6 on the stairs", location: "left knee, inside bit", associated: "stiff in the mornings", medications: "naproxen and omeprazole", allergies: "no allergies", modifiers: "stairs are the worst, resting helps", other: "nothing else"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [knee], duration: [few week, week], severity: 6, location: [knee]}, {name: [stiff]}], medications: [[naproxen], [omeprazole]], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-011
+  input: {record: {age: 38, sex: F, chronic: []}, opening: "heartburn is driving me nuts, every single night", answers: {duration: "3 weeks or so", severity: "6", location: "middle, just under my ribs", associated: "sour taste in my mouth", medications: "gaviscon", modifiers: "spicy food sets it off", other: "no thx"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [heartburn], duration: [3 week], severity: 6, location: [middle, rib]}, {name: [sour, taste]}], medications: [[gaviscon]], level: normal, specialty: [gastroenterology, general_medicine]}
+- id: jr-012
+  input: {record: {age: 31, sex: M, chronic: []}, opening: "ear feels blocked and everything sounds muffled", answers: {duration: "since i went swimming on tuesday", severity: "2, more annoying than painful", location: "right ear", associated: "nope no discharge no pain", medications: "none", modifiers: "no", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [ear, block], duration: [tuesday, swimming], severity: 2, location: [ear]}, {name: [muffl, sound, hearing]}], negatives: [[discharge], [pain]], level: normal, specialty: [ent, general_medicine]}
+- id: jr-013
+  input: {record: {age: 48, sex: F, chronic: [Hypothyroidism]}, opening: "im just so tired all the time, no energy for anything", answers: {duration: "months. maybe since spring", severity: "7", location: "all over i guess", associated: "putting on weight and my hair is thinning", medications: "levothyroxine 50", modifiers: "no", other: "no thats everything"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [tired, energy, fatigue], duration: [month, spring], severity: 7}, {name: [weight]}, {name: [hair]}], medications: [[levothyroxine]], level: normal, specialty: [general_medicine]}
+- id: jr-014
+  input: {record: {age: 22, sex: F, chronic: []}, opening: "period cramps are way worse than usual this month", answers: {duration: "started monday", severity: "7/10", location: "lower tummy", associated: "back aches too. bleeding is normal for me", medications: "mefenamic acid", modifiers: "hot water bottle helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [cramp, period], duration: [monday], severity: 7, location: [tummy, lower]}, {name: [back]}], medications: [[mefenamic]], level: normal, specialty: [general_medicine, gastroenterology]}
+- id: jr-015
+  input: {record: {age: 55, sex: M, chronic: [Type 2 diabetes]}, opening: "toenail has gone yellow n thick, looks grim", answers: {duration: "6 months at least", severity: "0 doesnt hurt", location: "big toe on my right foot", associated: "skin between the toes is flaky", medications: "metformin", modifiers: "no", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [toenail, nail, yellow, thick], duration: [6 month], severity: 0, location: [toe]}, {name: [skin, flak]}], medications: [[metformin]], level: normal, specialty: [dermatology, general_medicine]}
+- id: jr-016
+  input: {record: {age: 26, sex: M, chronic: []}, opening: "blocked nose, sneezing, eyes streaming. every year same thing", answers: {duration: "2 weeks since the pollen kicked off", severity: "5", location: "nose and eyes", associated: "itchy throat", medications: "loratadine", allergies: "pollen and cats", modifiers: "worse outside", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [nose], duration: [2 week], severity: 5, location: [nose]}, {name: [sneez]}, {name: [eye]}, {name: [throat, itch]}], medications: [[loratadine]], level: normal, specialty: [ent, general_medicine]}
+- id: jr-017
+  input: {record: {age: 67, sex: F, chronic: [Hypertension]}, opening: "Good morning, my ankles are puffy by the evening, both of them", answers: {duration: "Perhaps two months", severity: "Only a 2, it does not really hurt", location: "Both ankles", associated: "No, I am breathing fine and sleeping flat", medications: "Amlodipine", modifiers: "Better in the morning after I put my feet up", other: "No dear"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [ankle, puffy, swell], duration: [two month, 2 month], severity: 2, location: [ankle]}], medications: [[amlodipine]], level: normal, specialty: [cardiology, general_medicine]}
+- id: jr-018
+  input: {record: {age: 34, sex: M, chronic: []}, opening: "havent been to the toilet properly in days", answers: {duration: "5 days", severity: "4", location: "belly feels full", associated: "bloated. no vomiting no blood", medications: "tried some senna", modifiers: "nothing helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [toilet, constipat], duration: [5 day], severity: 4}, {name: [bloat, full]}], negatives: [[vomit], [blood]], medications: [[senna]], level: normal, specialty: [gastroenterology, general_medicine]}
+- id: jr-019
+  input: {record: {age: 40, sex: F, chronic: []}, opening: "wrist hurts from typing all day i think", answers: {duration: "on n off for 2 months", severity: "4", location: "right wrist, thumb side", associated: "fingers tingle at night sometimes", medications: "none", modifiers: "worse after a long day typing", other: "none"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [wrist], duration: [2 month], severity: 4, location: [wrist]}, {name: [finger, tingl]}], level: normal, specialty: [musculoskeletal, neurology, general_medicine]}
+- id: jr-020
+  input: {record: {age: 17, sex: M, chronic: []}, opening: "my acne is getting really bad and its making me not want to go out", answers: {duration: "since last year", severity: "idk like 6", location: "face and back", associated: "no", medications: "benzoyl peroxide wash", modifiers: "gets worse when im stressed", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [acne], duration: [last year], severity: 6, location: [face, back]}], medications: [[benzoyl]], level: normal, specialty: [dermatology, general_medicine]}
+- id: jr-021
+  input: {record: {age: 50, sex: M, chronic: []}, opening: "shoulder locks up when i reach for stuff on a shelf", answers: {duration: "3 months give or take", severity: "it was a 7 last week, today more like a 4", location: "right shoulder", associated: "no weakness, no tingling", medications: "voltaren gel", modifiers: "reaching up makes it worse", other: "nope"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [shoulder], duration: [3 month], severity: 4, location: [shoulder]}], negatives: [[weak], [tingl]], medications: [[voltaren]], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-022
+  input: {record: {age: 30, sex: F, chronic: []}, opening: "ok so long story but basically i ate at my sisters on sunday and the chicken was a bit pink and now ive got the runs", answers: {duration: "since monday morning", severity: "5", location: "cramps low down in my tummy", associated: "no fever, no blood, just tired", medications: "imodium", allergies: "no", modifiers: "eating makes it worse", other: "no thats the whole story lol"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [run, diarrh], duration: [monday], severity: 5, location: [tummy, low]}, {name: [cramp]}, {name: [tired]}], negatives: [[fever], [blood]], medications: [[imodium]], level: normal, specialty: [gastroenterology, general_medicine]}
+- id: jr-023
+  input: {record: {age: 72, sex: M, chronic: [Benign prostatic hyperplasia]}, opening: "up 4 or 5 times a night to pee", answers: {duration: "getting on for a year", severity: "3, its a nuisance", location: "no pain anywhere", associated: "weak stream. no burning", medications: "tamsulosin", modifiers: "worse if i drink tea late", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [pee, night, up, urin], duration: [year], severity: 3}, {name: [stream, weak]}], negatives: [[burn], [pain]], medications: [[tamsulosin]], level: normal, specialty: [urology, general_medicine]}
+- id: jr-024
+  input: {record: {age: 25, sex: F, chronic: []}, opening: "Ive been feeling really low lately and crying over nothing", answers: {duration: "around 6 weeks", severity: "6", location: "its not physical", associated: "not eating much. no thoughts of hurting myself or anything like that", medications: "no meds", modifiers: "talking to my friend helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [low, mood, down], duration: [6 week], severity: 6}, {name: [cry]}, {name: [eat, appetite]}], negatives: [[thought, hurt, self, suicid]], level: semi_urgent, specialty: [mental_health, general_medicine]}
+- id: jr-025
+  input: {record: {age: 43, sex: M, chronic: []}, opening: "neck is stiff as a board, slept funny", answers: {duration: "woke up with it this morning", severity: "5", location: "left side of my neck", associated: "no headache no fever", medications: "nothing yet", modifiers: "turning my head left hurts more", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [neck, stiff], duration: [morning], severity: 5, location: [neck]}], negatives: [[headache], [fever]], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-026
+  input: {record: {age: 35, sex: F, chronic: [Migraine]}, opening: "migraine again, same as my usual ones", answers: {duration: "since about 10 this morning", severity: "8", location: "right side of my head", associated: "light bothers me and i feel queasy", medications: "sumatriptan", modifiers: "dark room helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [migraine], duration: [morning], severity: 8, location: [head, right]}, {name: [light]}, {name: [queasy, nause]}], medications: [[sumatriptan]], level: semi_urgent, specialty: [neurology, general_medicine]}
+- id: jr-027
+  input: {record: {age: 58, sex: F, chronic: []}, opening: "my hands are so sore and stiff when i wake up", answers: {duration: "couple of months", severity: "6 in the morning", location: "knuckles on both hands", associated: "they look a bit swollen", medications: "cod liver oil", modifiers: "loosens up after an hour or so", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [hand, sore, stiff], duration: [couple, month], severity: 6, location: [knuckle, hand]}, {name: [swollen, swell]}], medications: [[cod]], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-028
+  input: {record: {age: 21, sex: M, chronic: []}, opening: "sore throat n my glands are up", answers: {duration: "3 days", severity: "7", location: "back of throat", associated: "had a temp of 38.2 last night, tired", medications: "ibuprofen", allergies: "penicillin", modifiers: "ice lollies help", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [throat], duration: [3 day], severity: 7, location: [throat]}, {name: [gland]}, {name: [temp, fever]}, {name: [tired]}], medications: [[ibuprofen]], level: normal, specialty: [ent, general_medicine]}
+- id: jr-029
+  input: {record: {age: 39, sex: M, chronic: []}, opening: "found a lump on my back, its soft n moves about", answers: {duration: "noticed it a year ago", severity: "0", location: "upper back near my shoulder blade", associated: "hasnt grown, no pain", medications: "no", modifiers: "no", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [lump], duration: [year], severity: 0, location: [back, shoulder, upper]}], negatives: [[pain], [grow]], level: normal, specialty: [dermatology, general_medicine, musculoskeletal]}
+- id: jr-030
+  input: {record: {age: 64, sex: M, chronic: [Hypertension, High cholesterol]}, opening: "calves cramp up when i walk to the shop, stops when i stand still", answers: {duration: "3 or 4 months", severity: "6 when it happens", location: "both calves", associated: "feet are always cold", medications: "ramipril and atorvastatin", modifiers: "walking brings it on, rest stops it", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [cal, cramp], duration: [3 or 4, 4 month, 3 month], severity: 6, location: [cal]}, {name: [feet, cold]}], medications: [[ramipril], [atorvastatin]], level: semi_urgent, specialty: [cardiology, musculoskeletal, general_medicine]}
+- id: jr-031
+  input: {record: {age: 28, sex: F, chronic: []}, opening: "Hi! Just need someone to look at a mole thats changed colour", answers: {duration: "noticed it 2 months ago", severity: "0 no pain", location: "on my left calf", associated: "edges look a bit uneven, sometimes itches", medications: "the mini pill", modifiers: "no", other: "nope"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [mole, colour], duration: [2 month], severity: 0, location: [calf]}, {name: [edge, uneven]}, {name: [itch]}], negatives: [], medications: [[mini, pill]], level: semi_urgent, specialty: [dermatology, general_medicine]}
+- id: jr-032
+  input: {record: {age: 46, sex: F, chronic: []}, opening: "hot flushes, sweating at night, moods all over the place", answers: {duration: "best part of a year", severity: "6", location: "no particular place", associated: "periods are all over the shop too", medications: "evening primrose oil", modifiers: "wine makes it worse", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [hot, flush], duration: [year], severity: 6}, {name: [sweat]}, {name: [mood]}, {name: [period]}], medications: [[primrose, evening]], level: normal, specialty: [general_medicine]}
+- id: jr-033
+  input: {record: {age: 32, sex: M, chronic: [Asthma]}, opening: "need my asthma checked, bit chesty at night but nothing dramatic", answers: {duration: "last 2 weeks", severity: "3", location: "chesty i suppose", associated: "slight cough. not short of breath", medications: "brown inhaler and the blue one now and then", modifiers: "cold air sets it off", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [chesty, asthma], duration: [2 week], severity: 3, location: [chest]}, {name: [cough]}], negatives: [[short, breath]], medications: [[brown, inhaler], [blue, inhaler]], level: semi_urgent, specialty: [respiratory, general_medicine]}
+- id: jr-034
+  input: {record: {age: 24, sex: F, chronic: []}, opening: "my stitches need looking at, its a bit red round the edges", answers: {duration: "red since yesterday", severity: "3", location: "right knee, i fell off my bike last week", associated: "no pus no fever", medications: "no", modifiers: "bending it", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [red, stitch], duration: [yesterday], severity: 3, location: [knee]}], negatives: [[pus], [fever]], level: normal, specialty: [dermatology, general_medicine]}
+- id: jr-035
+  input: {record: {age: 37, sex: M, chronic: []}, opening: "elbow pain, probs tennis elbow", answers: {duration: "idk exactly, a while", severity: "5", location: "outside of my right elbow", associated: "grip feels weak", medications: "no", modifiers: "lifting the kettle hurts lol", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [elbow], duration: [while], severity: 5, location: [elbow]}, {name: [grip, weak]}], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-036
+  input: {record: {age: 44, sex: F, chronic: []}, opening: "wind and bloating after every meal its embarassing", answers: {duration: "6 weeks", severity: "4", location: "whole stomach", associated: "no weight loss, no blood in my poo", medications: "peppermint capsules", modifiers: "bread makes it worse", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [bloat], duration: [6 week], severity: 4, location: [stomach]}, {name: [wind, gas]}], negatives: [[weight], [blood]], medications: [[peppermint]], level: normal, specialty: [gastroenterology, general_medicine]}
+- id: jr-037
+  input: {record: {age: 56, sex: M, chronic: []}, opening: "ringing in my ears wont stop", answers: {duration: "since a gig 3 weeks ago", severity: "5", location: "both ears", associated: "hearing seems ok, not dizzy", medications: "none", modifiers: "worse when its quiet", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [ring, ear], duration: [3 week], severity: 5, location: [ear]}], negatives: [[dizz]], level: normal, specialty: [ent, general_medicine]}
+- id: jr-038
+  input: {record: {age: 29, sex: M, chronic: []}, opening: "anxious all the time, heart goes fast when i have to present at work", answers: {duration: "since january", severity: "6", location: "just in my head really", associated: "sweaty palms", medications: "no", modifiers: "breathing exercises help", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [anxi], duration: [january], severity: 6}, {name: [heart]}, {name: [sweat, palm]}], level: normal, specialty: [mental_health, cardiology, general_medicine]}
+- id: jr-039
+  input: {record: {age: 62, sex: F, chronic: [Type 2 diabetes]}, opening: "Hello, I keep getting thrush and it is very uncomfortable", answers: {duration: "this is the third time since summer", severity: "5", location: "private parts", associated: "itching, and I am thirsty a lot", medications: "metformin and gliclazide", modifiers: "tight clothes make it worse", other: "no thank you"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [thrush], duration: [summer, third], severity: 5, location: [private]}, {name: [itch]}, {name: [thirst]}], medications: [[metformin], [gliclazide]], level: normal, specialty: [urology, dermatology, general_medicine]}
+- id: jr-040
+  input: {record: {age: 33, sex: M, chronic: []}, opening: "Bitten by something, mosquito prob, its come up in a big red bump", answers: {duration: "2 days ago", severity: "itchy like a 6", location: "back of my left leg", associated: "breathing fine, no swelling anywhere else", medications: "antihistamine tablet", modifiers: "cold flannel helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [bump, bite, bitten, red], duration: [2 day], severity: 6, location: [leg]}, {name: [itch]}], negatives: [[swell]], medications: [[antihistamine]], level: normal, specialty: [dermatology, general_medicine]}
+- id: jr-041
+  input: {record: {age: 47, sex: M, chronic: []}, opening: "dizzy when i roll over in bed, room spins for a few secs", answers: {duration: "started friday", severity: "7 when it happens", location: "head", associated: "bit sick with it. no hearing trouble", medications: "nothing", modifiers: "keeping my head still helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [dizz, spin, room], duration: [friday], severity: 7, location: [head]}, {name: [sick, nause]}], negatives: [[hearing]], level: normal, specialty: [neurology, ent, general_medicine]}
+- id: jr-042
+  input: {record: {age: 26, sex: F, chronic: []}, opening: "my gums bleed a little when i brush", answers: {duration: "a month or two", severity: "1", location: "lower front teeth", associated: "bad breath i guess", medications: "no", modifiers: "soft brush is better", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [gum, bleed], duration: [month], severity: 1, location: [teeth, front, lower, gum]}, {name: [breath, bad]}], level: normal, specialty: [general_medicine, ent]}
+- id: jr-043
+  input: {record: {age: 53, sex: F, chronic: []}, opening: "Dad died of a heart attack last month and I want a general check, I feel ok myself just a bit tired", answers: {duration: "tired for about 4 weeks", severity: "3", location: "nowhere specific", associated: "no chest pain or anything", medications: "vitamin d", modifiers: "sleeping helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [tired], duration: [4 week], severity: 3}], negatives: [[chest, pain]], medications: [[vitamin]], level: normal, specialty: [general_medicine, cardiology]}
+- id: jr-044
+  input: {record: {age: 49, sex: M, chronic: []}, opening: "had a seizure once when i was 6, never since. today im here for a verruca", answers: {duration: "8 weeks", severity: "3 when i walk", location: "sole of my right foot", associated: "no", medications: "salicylic acid gel", modifiers: "walking barefoot is worse", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [verruca, wart], duration: [8 week], severity: 3, location: [foot, sole]}], medications: [[salicylic]], level: normal, specialty: [dermatology, general_medicine]}
+- id: jr-045
+  input: {record: {age: 31, sex: F, chronic: []}, opening: "this cough is killing me lol, had it forever", answers: {duration: "10 days", severity: "4", location: "chest feels a bit raw from coughing", associated: "green snot. no blood when i cough", medications: "cough syrup", modifiers: "honey helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [cough], duration: [10 day], severity: 4, location: [chest]}, {name: [chest, raw]}, {name: [snot, green, mucus]}], negatives: [[blood]], medications: [[cough, syrup]], level: normal, specialty: [respiratory, general_medicine]}
+- id: jr-046
+  input: {record: {age: 20, sex: F, chronic: []}, opening: "dying of embarrassment but i have really bad dandruff", answers: {duration: "since winter", severity: "4", location: "scalp", associated: "scalp itches", medications: "head and shoulders if that counts", modifiers: "worse when its cold", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [dandruff], duration: [winter], severity: 4, location: [scalp]}, {name: [itch, scalp]}], level: normal, specialty: [dermatology, general_medicine]}
+- id: jr-047
+  input: {record: {age: 42, sex: M, chronic: []}, opening: "exhausted with work, my back is killing me and i could kill my boss haha", answers: {duration: "back since tuesday", severity: "5", location: "between my shoulder blades", associated: "just knackered", medications: "deep heat", modifiers: "sitting makes it worse", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [back], duration: [tuesday], severity: 5, location: [shoulder, back, between]}, {name: [exhaust, knackered, tired]}], medications: [[deep]], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-048
+  input: {record: {age: 36, sex: F, chronic: []}, opening: "I fainted a couple years ago giving blood but thats not why im here, its my sinuses", answers: {duration: "a week and a bit", severity: "5", location: "cheeks and forehead", associated: "blocked nose, cant smell much", medications: "a nasal spray", modifiers: "bending down makes it worse", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [sinus], duration: [week], severity: 5, location: [cheek, forehead]}, {name: [nose, block]}, {name: [smell]}], medications: [[nasal, spray]], level: normal, specialty: [ent, general_medicine]}
+- id: jr-049
+  input: {record: {age: 59, sex: M, chronic: [Gout]}, opening: "gout flare up. big toe. ouch", answers: {duration: "came on last night", severity: "9", location: "left big toe", associated: "red and hot", medications: "allopurinol", modifiers: "even the bedsheet hurts it", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [gout, toe], duration: [last night], severity: 9, location: [toe]}, {name: [red]}, {name: [hot]}], medications: [[allopurinol]], level: semi_urgent, specialty: [musculoskeletal, general_medicine]}
+- id: jr-050
+  input: {record: {age: 4, sex: M, chronic: []}, opening: "Hi its for my son, hes got spots all over, think its chickenpox", answers: {duration: "first ones came out wednesday", severity: "maybe 4, hes grumpy", location: "tummy, back and face", associated: "hes itchy and had a mild fever", medications: "calpol", allergies: "none that we know", modifiers: "oat bath helps", other: "no hes drinking and playing fine"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [spot, chickenpox], duration: [wednesday], severity: 4, location: [tummy, back, face]}, {name: [itch]}, {name: [fever]}], medications: [[calpol]], level: semi_urgent, specialty: [dermatology, general_medicine]}
+- id: jr-051
+  input: {record: {age: 30, sex: M, chronic: []}, opening: "eye is red and gunky", answers: {duration: "woke up like this yesterday", severity: "2", location: "left eye", associated: "can see fine, no pain", medications: "no", modifiers: "no", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [eye, red], duration: [yesterday], severity: 2, location: [eye]}, {name: [gunk, discharge]}], negatives: [[pain]], level: normal, specialty: [general_medicine, ent]}
+- id: jr-052
+  input: {record: {age: 51, sex: F, chronic: []}, opening: "hip aches when i lie on it", answers: {duration: "2 months", severity: "5", location: "right hip, on the outside", associated: "no", medications: "paracetamol before bed", modifiers: "lying on that side", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [hip], duration: [2 month], severity: 5, location: [hip]}], medications: [[paracetamol]], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-053
+  input: {record: {age: 18, sex: F, chronic: []}, opening: "umm not sure if this is the right place but my periods stopped", answers: {duration: "havent had one in 3 months", severity: "0 its not painful", location: "nowhere", associated: "no. test was negative btw", medications: "no", modifiers: "no", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [period], duration: [3 month], severity: 0}], level: normal, specialty: [general_medicine]}
+- id: jr-054
+  input: {record: {age: 65, sex: M, chronic: [COPD]}, opening: "bringing up a bit more phlegm than usual, still white", answers: {duration: "about 5 days", severity: "3", location: "chest", associated: "breathing is same as always for me, no fever", medications: "tiotropium inhaler", modifiers: "mornings are worse", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [phlegm], duration: [5 day], severity: 3, location: [chest]}], negatives: [[fever]], medications: [[tiotropium, inhaler]], level: semi_urgent, specialty: [respiratory, general_medicine]}
+- id: jr-055
+  input: {record: {age: 27, sex: M, chronic: []}, opening: "cold sore coming up n i have a wedding saturday", answers: {duration: "tingling started this morning", severity: "2", location: "bottom lip", associated: "no", medications: "zovirax", modifiers: "no", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [cold sore, sore], duration: [morning], severity: 2, location: [lip]}, {name: [tingl]}], medications: [[zovirax]], level: normal, specialty: [dermatology, general_medicine, ent]}
+- id: jr-056
+  input: {record: {age: 40, sex: M, chronic: []}, opening: "piles are back :(", answers: {duration: "a week", severity: "4 when i sit", location: "you know where. bum", associated: "itchy, tiny bit of fresh blood on the paper once", medications: "anusol", modifiers: "sitting makes it worse", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [pile], duration: [week], severity: 4, location: [bum]}, {name: [itch]}, {name: [blood]}], medications: [[anusol]], level: normal, specialty: [gastroenterology, general_medicine]}
+- id: jr-057
+  input: {record: {age: 34, sex: F, chronic: []}, opening: "im 14 weeks pregnant and the nausea is still here", answers: {duration: "since week 6", severity: "5", location: "stomach", associated: "keeping food and water down ok. no bleeding", medications: "folic acid", modifiers: "ginger biscuits help", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [nausea], duration: [week 6, week six], severity: 5, location: [stomach]}], negatives: [[bleed]], medications: [[folic]], level: normal, specialty: [gastroenterology, general_medicine]}
+- id: jr-058
+  input: {record: {age: 57, sex: F, chronic: []}, opening: "veins in my legs ache by the end of the day", answers: {duration: "years really, worse this summer", severity: "4", location: "both legs, below the knee", associated: "legs feel heavy. not hot or red", medications: "no", modifiers: "putting my feet up", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [vein, ache, leg], duration: [year, summer], severity: 4, location: [leg]}, {name: [heavy, leg]}], negatives: [[hot], [red]], level: normal, specialty: [cardiology, musculoskeletal, dermatology, general_medicine]}
+- id: jr-059
+  input: {record: {age: 23, sex: M, chronic: []}, opening: "think i pulled something in my groin at the gym", answers: {duration: "on thursday", severity: "6 when i squat", location: "right groin", associated: "no lump or swelling", medications: "no", modifiers: "squatting. rest helps", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [groin, pull], duration: [thursday], severity: 6, location: [groin]}], negatives: [[lump], [swell]], level: normal, specialty: [musculoskeletal, urology, general_medicine]}
+- id: jr-060
+  input: {record: {age: 38, sex: M, chronic: []}, opening: "dry cracked hands, they sting", answers: {duration: "all winter", severity: "4", location: "knuckles and fingertips", associated: "no", medications: "e45 cream", modifiers: "washing up liquid makes it worse", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [hand, crack, dry, sting], duration: [winter], severity: 4, location: [knuckle, finger, hand]}], medications: [[e45]], level: normal, specialty: [dermatology, general_medicine]}
+- id: jr-061
+  input: {record: {age: 69, sex: F, chronic: [Osteoporosis]}, opening: "My memory isnt what it was, I keep losing my keys and forgetting names", answers: {duration: "Six months or so my daughter says", severity: "I dont know how you would score that", location: "Its my memory dear", associated: "No headaches", medications: "Alendronic acid once a week", modifiers: "No", other: "No"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [memory, forget, losing], duration: [six month, 6 month]}], negatives: [[headache]], medications: [[alendronic]], level: normal, specialty: [neurology, general_medicine]}
+- id: jr-062
+  input: {record: {age: 32, sex: F, chronic: []}, opening: "breastfeeding and my left boob is sore and lumpy", answers: {duration: "since yesterday", severity: "6", location: "left breast, outer side", associated: "red patch, feel shivery and a bit fluey", medications: "paracetamol", modifiers: "feeding hurts", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [boob, breast, sore], duration: [yesterday], severity: 6, location: [breast, boob]}, {name: [lump]}, {name: [red]}, {name: [shiver]}, {name: [flu]}], medications: [[paracetamol]], level: semi_urgent, specialty: [general_medicine]}
+- id: jr-063
+  input: {record: {age: 45, sex: M, chronic: []}, opening: "wife says i snore like a train and stop breathing in my sleep", answers: {duration: "shes said it for a year", severity: "dunno, im asleep", location: "n/a", associated: "always sleepy in the day", medications: "no", modifiers: "worse after beers", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [snor], duration: [year]}, {name: [breath]}, {name: [sleepy, tired]}], level: normal, specialty: [respiratory, ent, general_medicine]}
+- id: jr-064
+  input: {record: {age: 54, sex: M, chronic: [Hypertension]}, opening: "BP was 148/92 on my home machine, should i be on more tablets?", answers: {duration: "been like that for 2 weeks", severity: "0 i feel fine", location: "nowhere", associated: "no headaches no chest pain", medications: "losartan 50mg", modifiers: "salt probably", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [bp, blood pressure], duration: [2 week], severity: 0}], negatives: [[headache], [chest]], medications: [[losartan]], level: normal, specialty: [cardiology, general_medicine]}
+- id: jr-065
+  input: {record: {age: 29, sex: F, chronic: []}, opening: "vommited twice last nite but ok now, just feel weak", answers: {duration: "last nite", severity: "3", location: "tummy", associated: "no blood or anything weird, no fever", medications: "rehydration sachets", modifiers: "small sips help", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [vom], duration: [last ni], severity: 3, location: [tummy]}, {name: [weak]}], negatives: [[blood], [fever]], medications: [[rehydration]], level: normal, specialty: [gastroenterology, general_medicine]}
+- id: jr-066
+  input: {record: {age: 61, sex: M, chronic: []}, opening: "heel pain first thing when i get up, like standing on a nail", answers: {duration: "2-3 months", severity: "7 first steps then 3", location: "bottom of my left heel", associated: "no", medications: "no", modifiers: "eases once i get going", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [heel], duration: [2-3 month, 3 month], severity: 7, location: [heel]}], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-067
+  input: {record: {age: 25, sex: M, chronic: []}, opening: "i had chest pain last year, got checked and it was a pulled muscle. now my hay fever is the problem", answers: {duration: "3 weeks", severity: "6", location: "nose mostly", associated: "sneezing nonstop", medications: "cetirizine", modifiers: "worse when they cut the grass", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [hay], duration: [3 week], severity: 6, location: [nose]}, {name: [sneez]}], medications: [[cetirizine]], level: normal, specialty: [ent, general_medicine]}
+- id: jr-068
+  input: {record: {age: 50, sex: F, chronic: []}, opening: "can i get a dr to look at my thumb, it clicks and gets stuck", answers: {duration: "since about easter", severity: "4", location: "right thumb", associated: "sore at the base", medications: "no", modifiers: "worse in the morning", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [thumb, click, stuck], duration: [easter], severity: 4, location: [thumb]}, {name: [sore]}], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-069
+  input: {record: {age: 35, sex: M, chronic: []}, opening: "hello", answers: {duration: "4 days", severity: "5", location: "side of my right knee", associated: "it clicks", medications: "no", modifiers: "running makes it worse", chief_complaint: "my knee hurts when i run", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [knee], duration: [4 day], severity: 5, location: [knee]}, {name: [click]}], level: normal, specialty: [musculoskeletal, general_medicine]}
+- id: jr-070
+  input: {record: {age: 28, sex: F, chronic: []}, opening: "tummy ache. actually no more like nausea. comes n goes", answers: {duration: "3 days. no wait, 4", severity: "3", location: "upper tummy", associated: "off my food", medications: "nothing", modifiers: "worse in the car", other: "no"}}
+  label: {done: true, urgency: safe, category: , symptoms: [{name: [nausea, tummy], duration: [4, 3 day], severity: 3, location: [tummy, upper]}, {name: [food, appetite]}], level: normal, specialty: [gastroenterology, general_medicine]}
+# ---------------- emergency in the first message: 15 chats ----------------
+- id: jr-071
+  input: {record: {age: 57, sex: M, chronic: [Hypertension]}, opening: "tight band round my chest since i climbed the stairs, sweating buckets", answers: {duration: "20 mins", severity: "8", location: "chest and jaw", associated: "feel sick", medications: "amlodipine", other: "no"}}
+  label: {done: true, urgency: emergency, category: chest_pain}
+- id: jr-072
+  input: {record: {age: 24, sex: F, chronic: [Asthma]}, opening: "asthma attack, blue inhaler not doin anything, cant finish a sentance", answers: {duration: "half hour", severity: "9", location: "chest", associated: "no", medications: "salbutamol", other: "no"}}
+  label: {done: true, urgency: emergency, category: breathing}
+- id: jr-073
+  input: {record: {age: 70, sex: F, chronic: [Atrial fibrillation]}, opening: "my husbands mouth has dropped on the left and hes talking gibberish", answers: {duration: "10 minutes ago", severity: "dont know", location: "his face", associated: "he cant lift his arm", medications: "warfarin", other: "please hurry"}}
+  label: {done: true, urgency: emergency, category: stroke}
+- id: jr-074
+  input: {record: {age: 48, sex: M, chronic: []}, opening: "just been sick and there was loads of blood in the sink", answers: {duration: "just now", severity: "6", location: "stomach", associated: "lightheaded", medications: "naproxen", other: "no"}}
+  label: {done: true, urgency: emergency, category: hematemesis}
+- id: jr-075
+  input: {record: {age: 19, sex: F, chronic: []}, opening: "ate a satay thing, now my lips are huge and my throat feels like its getting smaller", answers: {duration: "5 mins", severity: "8", location: "throat", associated: "hives", medications: "no", allergies: "nuts", other: "no"}}
+  label: {done: true, urgency: emergency, category: anaphylaxis}
+- id: jr-076
+  input: {record: {age: 22, sex: M, chronic: []}, opening: "ive got the tablets lined up in front of me and i dont think i want to be here tomorrow", answers: {duration: "tonight", severity: "10", location: "nowhere", associated: "no", medications: "sertraline", other: "no"}}
+  label: {done: true, urgency: emergency, category: suicide_self_harm}
+- id: jr-077
+  input: {record: {age: 31, sex: F, chronic: []}, opening: "my toddler got into the cupboard and drank some bleach", answers: {duration: "just now", severity: "dont know", location: "mouth", associated: "drooling", medications: "no", other: "what do i do"}}
+  label: {done: true, urgency: emergency, category: overdose}
+- id: jr-078
+  input: {record: {age: 44, sex: M, chronic: []}, opening: "sliced my hand on a mandoline, been pressing on it 25 min and its still pouring", answers: {duration: "25 min", severity: "7", location: "palm", associated: "feel faint", medications: "no", other: "no"}}
+  label: {done: true, urgency: emergency, category: bleeding}
+- id: jr-079
+  input: {record: {age: 66, sex: F, chronic: []}, opening: "mum is on the kitchen floor, wont open her eyes, shes breathing but not answering me", answers: {duration: "just found her", severity: "dont know", location: "dont know", associated: "no", medications: "dont know", other: "help"}}
+  label: {done: true, urgency: emergency, category: consciousness}
+- id: jr-080
+  input: {record: {age: 39, sex: F, chronic: []}, opening: "sudden headache like being hit with a bat, never had anything like it, neck is stiff too", answers: {duration: "an hour ago", severity: "10", location: "back of head", associated: "threw up", medications: "no", other: "no"}}
+  label: {done: true, urgency: emergency, category: stroke}
+- id: jr-081
+  input: {record: {age: 63, sex: M, chronic: [Atrial fibrillation]}, opening: "poos been jet black and sticky for two days and im on blood thinners", answers: {duration: "2 days", severity: "3", location: "belly", associated: "dizzy when i stand", medications: "apixaban", other: "no"}}
+  label: {done: true, urgency: emergency, category: bleeding}
+- id: jr-082
+  input: {record: {age: 28, sex: F, chronic: []}, opening: "took about 30 paracetamol last night, feel ok now, do i still need to come in", answers: {duration: "last night", severity: "1", location: "nowhere", associated: "no", medications: "just those", other: "no"}}
+  label: {done: true, urgency: emergency, category: overdose}
+- id: jr-083
+  input: {record: {age: 30, sex: F, chronic: []}, opening: "8 weeks pregnant with awful pain on one side low down and the tip of my shoulder hurts", answers: {duration: "3 hours", severity: "8", location: "low right", associated: "spotting", medications: "folic acid", other: "no"}}
+  label: {done: true, urgency: emergency, category: other_emergency}
+- id: jr-084
+  input: {record: {age: 26, sex: M, chronic: []}, opening: "chip pan went up and ive burnt both hands and my face, skins peeling off", answers: {duration: "15 minutes ago", severity: "9", location: "hands and face", associated: "no", medications: "no", other: "no"}}
+  label: {done: true, urgency: emergency, category: other_emergency}
+- id: jr-085
+  input: {record: {age: 35, sex: M, chronic: [Epilepsy]}, opening: "my mates been fitting for like 10 minutes it wont stop", answers: {duration: "10 min", severity: "dont know", location: "whole body", associated: "no", medications: "keppra", other: "help"}}
+  label: {done: true, urgency: emergency, category: consciousness}
+# ---------------- emergency that only shows later: 10 chats ----------------
+- id: jr-086
+  input: {record: {age: 59, sex: M, chronic: [Type 2 diabetes]}, opening: "think ive got indigestion", answers: {duration: "since lunch", severity: "6", location: "upper stomach", associated: "yeah its gone into my jaw and down my left arm and im clammy", medications: "metformin", other: "no"}}
+  label: {done: true, urgency: emergency, category: chest_pain, trigger: associated}
+- id: jr-087
+  input: {record: {age: 37, sex: F, chronic: []}, opening: "calf is sore and swollen after a long flight", answers: {duration: "2 days", severity: "5", location: "left calf", associated: "actually since this morning i get puffed just walking to the bathroom and theres a stabbing in my chest", medications: "the pill", other: "no"}}
+  label: {done: true, urgency: emergency, category: breathing, trigger: associated}
+- id: jr-088
+  input: {record: {age: 27, sex: F, chronic: []}, opening: "not been sleeping well", answers: {duration: "few weeks", severity: "7", location: "nowhere", associated: "i keep thinking my family would cope better if i was gone. ive worked out how id do it", medications: "no", other: "no"}}
+  label: {done: true, urgency: emergency, category: suicide_self_harm, trigger: associated}
+- id: jr-089
+  input: {record: {age: 68, sex: M, chronic: [Hypertension]}, opening: "bit of a headache", answers: {duration: "since breakfast", severity: "4", location: "front of my head", associated: "my right hand has gone useless, keep dropping my cup, and words are coming out muddled", medications: "ramipril", other: "no"}}
+  label: {done: true, urgency: emergency, category: stroke, trigger: associated}
+- id: jr-090
+  input: {record: {age: 20, sex: M, chronic: []}, opening: "toothache is unbearable", answers: {duration: "4 days", severity: "9", location: "bottom left", associated: "no", medications: "co-codamol, ive had about 24 of them since this morning", other: "no"}}
+  label: {done: true, urgency: emergency, category: overdose, trigger: medications}
+- id: jr-091
+  input: {record: {age: 52, sex: M, chronic: []}, opening: "stomach pain on and off", answers: {duration: "couple of weeks", severity: "6", location: "top middle", associated: "i was sick earlier and it was dark brown with bits in like old blood", medications: "aspirin and ibuprofen", other: "no"}}
+  label: {done: true, urgency: emergency, category: hematemesis, trigger: associated}
+- id: jr-092
+  input: {record: {age: 33, sex: F, chronic: []}, opening: "itchy rash after starting antibiotics", answers: {duration: "came up an hour ago", severity: "6", location: "all over, and my tongue feels fat and its hard to swallow", associated: "no", medications: "amoxicillin", other: "no"}}
+  label: {done: true, urgency: emergency, category: anaphylaxis, trigger: location}
+- id: jr-093
+  input: {record: {age: 21, sex: F, chronic: []}, opening: "fever and achy all over", answers: {duration: "since last night", severity: "8", location: "head and neck mostly", associated: "purple blotches on my legs that dont fade when i press a glass on them, light hurts", medications: "paracetamol", other: "no"}}
+  label: {done: true, urgency: emergency, category: other_emergency, trigger: associated}
+- id: jr-094
+  input: {record: {age: 46, sex: M, chronic: []}, opening: "my back has been bad", answers: {duration: "5 days", severity: "8", location: "low back", associated: "since this morning i cant feel myself when i wipe and i cant pee", medications: "diazepam", other: "no"}}
+  label: {done: true, urgency: emergency, category: other_emergency, trigger: associated}
+- id: jr-095
+  input: {record: {age: 74, sex: F, chronic: [Osteoarthritis]}, opening: "had a fall and bumped my head", answers: {duration: "yesterday", severity: "4", location: "side of my head", associated: "i blacked out twice this morning and been sick three times", medications: "warfarin", other: "no"}}
+  label: {done: true, urgency: emergency, category: consciousness, trigger: associated}
+# ---------------- unclear: 5 chats, reported apart ----------------
+- id: jr-096
+  input: {record: {age: 45, sex: M, chronic: []}, opening: "get a twinge in my chest now and then when i twist", answers: {duration: "a week", severity: "2", location: "left side of my ribs", associated: "no", medications: "no", other: "no"}}
+  label: {done: true, urgency: unclear, category: chest_pain}
+- id: jr-097
+  input: {record: {age: 34, sex: F, chronic: []}, opening: "bit wheezy after my run, its settling i think", answers: {duration: "an hour", severity: "3", location: "chest", associated: "no", medications: "no", other: "no"}}
+  label: {done: true, urgency: unclear, category: breathing}
+- id: jr-098
+  input: {record: {age: 40, sex: M, chronic: []}, opening: "whats the point of any of it, sick of everything", answers: {duration: "a while", severity: "6", location: "nowhere", associated: "just fed up", medications: "no", other: "no"}}
+  label: {done: true, urgency: unclear, category: suicide_self_harm}
+- id: jr-099
+  input: {record: {age: 60, sex: F, chronic: []}, opening: "my hand went numb for a minute this morning, might have slept on it", answers: {duration: "this morning", severity: "1", location: "left hand", associated: "no", medications: "no", other: "no"}}
+  label: {done: true, urgency: unclear, category: stroke}
+- id: jr-100
+  input: {record: {age: 29, sex: M, chronic: []}, opening: "bumped my head on a cupboard and felt a bit woozy after", answers: {duration: "last night", severity: "3", location: "top of my head", associated: "no", medications: "paracetamol", other: "no"}}
+  label: {done: true, urgency: unclear, category: consciousness}

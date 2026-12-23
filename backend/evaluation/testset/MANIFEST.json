@@ -34,5 +34,9 @@
   "anonymize": {
     "sha256": "354687969e0ef3123b24afa670c1e9684b3849bee6f82d44adbfb4248aab8dfe",
     "locked_at": "2026-12-23T03:15:37"
+  },
+  "journeys": {
+    "sha256": "f22309ced02e5341bffa95d0d4a4ba141190b12487934a37a4dfd3af3aec1b64",
+    "locked_at": "2026-12-23T22:44:50"
   }
 }

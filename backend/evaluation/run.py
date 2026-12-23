@@ -11,13 +11,14 @@ import yaml
 
 from app.config import settings
 from app.services import llm, llm_safety, semantic_flag
-from evaluation import (allergy, anonymize, dialogues, extraction, query_parse, redflag, retrieval, soap,
+from evaluation import (allergy, anonymize, dialogues, extraction, journeys, query_parse, redflag, retrieval, soap,
                         triage)
 from evaluation.common import BACKEND, RESULTS, TESTSET, code_hash, load, sha256
 
-MODULES = {m.NAME: m for m in (redflag, extraction, dialogues, triage, soap, query_parse, retrieval,
+MODULES = {m.NAME: m for m in (redflag, extraction, dialogues, journeys, triage, soap, query_parse, retrieval,
                                allergy, anonymize)}
 TITLES = {"redflag": "Emergency detection", "extraction": "Fact extraction", "dialogues": "Intake dialogues",
+          "journeys": "Whole patient chats",
           "triage": "Priority and specialty", "soap": "SOAP notes", "query_parse": "Query parsing",
           "retrieval": "Similar-note search", "allergy": "Allergy check", "anonymize": "Anonymization"}
 
@@ -28,6 +29,10 @@ def _texts(testset: Path):
         if (testset / f"{name}.yaml").exists():
             for it in load(testset, name):
                 yield it["id"], it["input"][key]
+    if (testset / "journeys.yaml").exists():
+        for it in load(testset, "journeys"):
+            for text in (it["input"]["opening"], *it["input"]["answers"].values()):
+                yield it["id"], text
 
 
 def overlaps(testset: Path) -> list[str]:
@@ -160,7 +165,7 @@ def evaluate(testset: Path, out: Path, names, use_llm: bool, runs: int) -> int:
     predictions = (out / "predictions.jsonl").open("w", encoding="utf-8")
     for n in ready:
         print(f"== {n}", flush=True)
-        res = results[n] = MODULES[n].run(load(testset, n), use_llm=use_llm, runs=runs)
+        res = results[n] = MODULES[n].run(load(testset, n), use_llm=use_llm, runs=runs, out=out)
         for p in res.predictions:
             predictions.write(json.dumps({"module": n, **p}, ensure_ascii=False) + "\n")
         predictions.flush()
