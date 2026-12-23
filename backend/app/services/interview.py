@@ -101,7 +101,7 @@ QUESTION_FOR = {
 _ASK_ABOUT = {
     "chief_complaint": "what brings the patient in today",
     "duration": "how long the patient has had the symptoms, naming them",
-    "severity": "how bad the first symptom in <symptoms> is, naming it, on a scale from 0 to 10",
+    "severity": "how bad this is right now, on a scale from 0 to 10: {main}",
     "location": "where on the body the patient feels it",
     "associated": "whether the patient has noticed any other symptoms",
     "medications": "all medicines the patient takes at the moment, for any condition",
@@ -387,10 +387,6 @@ def _content(text: str) -> list[str]:
     return [w for w in words if w not in _FILLER]
 
 
-def _flat(text: str) -> str:
-    return normalize(text).replace(" |", "")
-
-
 def _same(a: str, b: str) -> bool:
     """Equal, or the same word with another ending ("cough" / "coughing")."""
     return a == b or (min(len(a), len(b)) >= 4 and a[:4] == b[:4])
@@ -474,7 +470,7 @@ def extract(last_question: str, user_text: str, data: dict) -> ClinicalUpdate | 
         if d.severity is not None and d.severity in scores and (
                 d.about in main or _grounded(d.about, said)):   # a bare "6" is not for every symptom
             kept["severity"] = d.severity
-        for key, limit, share in (("duration", 60, 1.0), ("location", 80, 0.5), ("modifiers", 200, 0.5)):
+        for key, limit, share in (("duration", 60, 1.0), ("location", 80, 1.0), ("modifiers", 200, 0.5)):
             value = _drop_placeholder(getattr(d, key))
             if value and len(value) <= limit and _grounded(value, said, share):
                 kept[key] = value.strip()
@@ -484,8 +480,9 @@ def extract(last_question: str, user_text: str, data: dict) -> ClinicalUpdate | 
         log.info("extraction: dropped %d details without support in the message", dropped)
 
     # An answer to "where is it?" can come back as a symptom of its own
-    places = {_flat(f["location"]) for f in facts.values() if "location" in f}
-    new = [n for n in new if _flat(n) not in places]
+    # ("on my neck and arms" -> "neck", "arms")
+    places = [set(_content(f["location"])) for f in facts.values() if "location" in f]
+    new = [n for n in new if n in main or not any(set(_content(n)) <= place for place in places)]
     # Symptoms named first are the complaint. Later ones are associated, unless they have details
     symptoms = [n for n in new if not known or facts.get(n)]
     return ClinicalUpdate(
@@ -526,8 +523,9 @@ def sanitize_reply(reply: str, topic: str) -> str:
 
 def question_system(topic: str, data: dict) -> str:
     names = [str(s.get("name")) for s in data.get("symptoms") or [] if isinstance(s, dict)]
+    about = _ASK_ABOUT[topic].replace("{main}", names[0] if names else "the problem")
     return (f"{QUESTION_SYSTEM}\n\n<symptoms>{_clean(json.dumps(names, ensure_ascii=False))}</symptoms>\n"
-            f"<ask_about>{_ASK_ABOUT[topic]}</ask_about>")
+            f"<ask_about>{_clean(about)}</ask_about>")
 
 
 @dataclass

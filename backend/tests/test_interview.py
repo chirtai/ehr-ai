@@ -361,3 +361,27 @@ def test_cough_case_end_to_end(monkeypatch):
     assert data["associated_symptoms"] == ["sneeze a lots", "feel tired"]
     assert data["current_medications"] == ["paracetamol"]
     assert data["allergies_none"] and data["modifiers_none"] and data["pertinent_negatives"] == []
+
+
+def test_place_the_patient_did_not_name_is_dropped(monkeypatch):
+    use(monkeypatch, ext(present=["burns when I urinate"],
+                         details=[{"about": "burns when I urinate", "location": "urinary tract"}]))
+    upd = interview.extract("What brings you in?", "it burns when I urinate", {})
+    assert upd.symptoms[0].location is None
+
+
+def test_parts_of_a_place_are_not_recorded_as_symptoms(monkeypatch):
+    use(monkeypatch, ext(present=["neck", "arms"], details=[{"about": "rash", "location": "neck and arms"}]))
+    upd = interview.extract("Where is the rash?", "on my neck and arms", data_with("rash"))
+    assert upd.associated_symptoms == [] and upd.symptoms[0].location == "neck and arms"
+
+
+def test_symptom_that_resembles_its_place_is_kept(monkeypatch):
+    use(monkeypatch, ext(present=["headache"], details=[{"about": "headache", "location": "head"}]))
+    upd = interview.extract("Anything else?", "a headache, all over my head", data_with("cough"))
+    assert upd.symptoms[0].name == "headache"
+
+
+def test_severity_question_names_the_main_symptom():
+    prompt = interview.question_system("severity", data_with("cough", "runny nose"))
+    assert "0 to 10: cough</ask_about>" in prompt
