@@ -150,8 +150,8 @@ def run(items, **_) -> Result:
                 llm_errors += 1
                 upd = None
                 causes.append(f"LLM error: {type(e).__name__}")
-        raw = calls[-1]["raw"] if calls else None
-        secs += [c["secs"] for c in calls if not c["error"]]
+        raw = [c["raw"] for c in calls]           # one entry per model call
+        secs += [sum(c["secs"] for c in calls)] if calls and not any(c["error"] for c in calls) else []
         pred = upd.model_dump(exclude_none=True) if upd else {}
         counts, notes = score_facts(label, pred, current)
         for f in FIELDS:

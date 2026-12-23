@@ -37,7 +37,7 @@ def overlaps(testset: Path) -> list[str]:
     flat = llm_safety._flat
     seen = {flat(t) for t, _ in cases.POSITIVES + cases.PARAPHRASES} | {flat(t) for t in cases.NEGATIVES}
     seen |= {flat(t) for ex in semantic_flag.EXEMPLARS.values() for t in ex}
-    prompts = flat(llm_safety.SYSTEM + " " + interview.EXTRACT_SYSTEM)
+    prompts = flat(llm_safety.SYSTEM + " " + interview.SYMPTOM_SYSTEM + " " + interview.DETAIL_SYSTEM)
     out = []
     for iid, text in _texts(testset):
         f = flat(text)
