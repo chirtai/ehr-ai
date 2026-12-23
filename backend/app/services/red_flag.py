@@ -5,7 +5,7 @@ from app.config import settings
 from app.services.text_norm import text_variants
 
 
-# ---------- Thông báo ----------
+# ---------- Messages ----------
 def emergency_message() -> str:
     n = settings.emergency_number
     return (

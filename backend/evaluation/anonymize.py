@@ -16,12 +16,12 @@ def check(items) -> list[str]:
         if label.get("done") == SKIP:
             continue
         if label.get("done") is not True:
-            bad.append(f"{it['id']}: done chưa là true")
+            bad.append(f"{it['id']}: done is not true")
             continue
         for k in ("remove", "keep"):
             for s in label.get(k) or []:
                 if str(s) not in it["input"]["text"]:
-                    bad.append(f"{it['id']}: '{s}' trong {k} không nằm nguyên văn trong text")
+                    bad.append(f"{it['id']}: '{s}' in {k} does not appear verbatim in text")
     return bad
 
 
@@ -52,12 +52,12 @@ def run(items, **_) -> Result:
             st = state(str(s), out)
             counts[st] += 1
             if st != "removed":
-                problems.append(f"lọt ({st}): '{s}'")
+                problems.append(f"leaked ({st}): '{s}'")
         for s in label.get("keep") or []:
             keep_total += 1
             if not _present(str(s), out):
                 keep_lost += 1
-                problems.append(f"xóa quá tay: '{s}'")
+                problems.append(f"over-redacted: '{s}'")
         res.predictions.append({"id": it["id"], **inp, "label": label, "pred": out})
         if problems:
             res.errors.append({"id": it["id"], "kind": "; ".join(problems), "input": inp, "label": label,
@@ -65,7 +65,7 @@ def run(items, **_) -> Result:
     total = sum(counts.values())
     leaked = counts["partial"] + counts["intact"]
     res.metrics = {"identifiers": total, **counts, "keep": keep_total, "over_redacted": keep_lost}
-    res.lines += [f"- Định danh bị lọt: {rate(leaked, total)} (nguyên vẹn {counts['intact']}, "
-                  f"một phần {counts['partial']})",
-                  f"- Xóa quá tay: {rate(keep_lost, keep_total)}", ""]
+    res.lines += [f"- Identifiers leaked: {rate(leaked, total)} (intact {counts['intact']}, "
+                  f"partial {counts['partial']})",
+                  f"- Over-redacted: {rate(keep_lost, keep_total)}", ""]
     return res

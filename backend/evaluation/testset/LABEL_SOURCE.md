@@ -1,3 +1,4 @@
-> **Nguồn nhãn: do LLM (Claude) gán, theo yêu cầu của chủ dự án ngày 2026-12-23. Chưa có người kiểm tra.**
-> Người gán cũng là người soạn câu và đã đọc code được đo. Các số dưới đây là mức đồng ý giữa hệ thống và
-> một LLM, không phải độ đúng đã được kiểm chứng. Muốn có nhãn người: sửa `testset/*.yaml`, chạy `--lock` rồi đo lại.
+> **Label source: assigned by an LLM (Claude) at the project owner's request on 2026-12-23. Not reviewed by a person.**
+> The LLM that assigned the labels also wrote the sentences and had read the code being measured. The numbers below are
+> agreement between the system and an LLM, not verified accuracy. For human labels: edit `testset/*.yaml`, run `--lock`, then measure again.
+> All patients, names, phone numbers and messages in the test set are synthetic.

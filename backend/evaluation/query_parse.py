@@ -16,18 +16,18 @@ def check(items) -> list[str]:
         if label.get("done") == SKIP:
             continue
         if label.get("done") is not True:
-            bad.append(f"{it['id']}: done chưa là true")
+            bad.append(f"{it['id']}: done is not true")
             continue
         if label.get("sex") not in (None, "M", "F"):
-            bad.append(f"{it['id']}: sex là M, F hoặc trống")
+            bad.append(f"{it['id']}: sex must be M, F or empty")
         for k in ("min_age", "max_age"):
             if label.get(k) is not None and not isinstance(label[k], int):
-                bad.append(f"{it['id']}: {k} là số hoặc trống")
+                bad.append(f"{it['id']}: {k} must be a number or empty")
         for k in ("icd10", "drugs"):
             if not isinstance(label.get(k), list):
-                bad.append(f"{it['id']}: {k} phải là danh sách")
+                bad.append(f"{it['id']}: {k} must be a list")
         if label.get("specialty") not in SPECIALTIES | {None}:
-            bad.append(f"{it['id']}: specialty trống hoặc trong {sorted(SPECIALTIES)}")
+            bad.append(f"{it['id']}: specialty must be empty or one of {sorted(SPECIALTIES)}")
     return bad
 
 
@@ -61,14 +61,14 @@ def run(items, use_llm: bool = True, **_) -> Result:
                 s["wanted"] += 1
                 s["hit"] += have == want
             if want != have:
-                wrong.append(f"{f}: nhận {have}, đúng là {want}")
+                wrong.append(f"{f}: got {have}, expected {want}")
         exact += not wrong
         res.predictions.append({"id": it["id"], **it["input"], "label": label, "pred": vector.describe(got)})
         if wrong:
             res.errors.append({"id": it["id"], "kind": "; ".join(wrong), "input": it["input"], "label": label,
-                               "causes": [f"bộ lọc áp dụng: {vector.describe(got)}"]})
+                               "causes": [f"filters applied: {vector.describe(got)}"]})
     res.metrics = {"n": n, "exact": exact, "fields": stats, "llm_parse": llm_parse}
-    res.lines += [f"- Đúng toàn bộ bộ lọc: {rate(exact, n)} (SEARCH_LLM_PARSE={llm_parse})", ""]
-    res.lines += table(["Trường", "Đúng khi câu có nêu", "Lọc nhầm khi câu không nêu"],
+    res.lines += [f"- All filters correct: {rate(exact, n)} (SEARCH_LLM_PARSE={llm_parse})", ""]
+    res.lines += table(["Field", "Correct when the query states it", "False filter when the query does not state it"],
                        [[f, rate(s["hit"], s["wanted"]), rate(s["false"], s["empty"])] for f, s in stats.items()])
     return res

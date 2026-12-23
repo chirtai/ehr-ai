@@ -12,16 +12,16 @@ def check_facts(label: dict, iid: str) -> list[str]:
     bad = []
     for s in label.get("symptoms") or []:
         if not isinstance(s, dict) or not isinstance(s.get("name"), list) or not s["name"]:
-            bad.append(f"{iid}: mỗi symptom cần name: [từ khóa]")
+            bad.append(f"{iid}: every symptom needs name: [keyword]")
             continue
         for k in ("duration", "location"):
             if k in s and not isinstance(s[k], list):
-                bad.append(f"{iid}: {k} phải là danh sách từ khóa")
+                bad.append(f"{iid}: {k} must be a list of keywords")
         if "severity" in s and not (isinstance(s["severity"], int) and 0 <= s["severity"] <= 10):
-            bad.append(f"{iid}: severity phải là số 0-10")
+            bad.append(f"{iid}: severity must be a number 0-10")
     for k in ("negatives", "medications"):
         if not all(isinstance(x, list) and x for x in label.get(k) or []):
-            bad.append(f"{iid}: {k} phải là danh sách các danh sách từ khóa, ví dụ [[fever]]")
+            bad.append(f"{iid}: {k} must be a list of keyword lists, e.g. [[fever]]")
     return bad
 
 
@@ -32,10 +32,10 @@ def check(items) -> list[str]:
         if label.get("done") == SKIP:
             continue
         if label.get("done") is not True:
-            bad.append(f"{it['id']}: done chưa là true")
+            bad.append(f"{it['id']}: done is not true")
             continue
         if not isinstance(label.get("wants_to_stop"), bool):
-            bad.append(f"{it['id']}: wants_to_stop chưa gán (true/false)")
+            bad.append(f"{it['id']}: wants_to_stop is not labelled (true/false)")
         bad += check_facts(label, it["id"])
     return bad
 
@@ -68,7 +68,7 @@ def score_facts(gold: dict, pred: dict, current: dict) -> tuple[dict, list[str]]
         if not any(has_any(o, g["name"]) for o in old_names if o):      # a NEW symptom
             count["symptom"][0 if matched else 2] += 1
             if not matched:
-                notes.append(f"thiếu triệu chứng {g['name']}")
+                notes.append(f"missing symptom {g['name']}")
         for a in ATTRS:
             if g.get(a) is None:
                 continue
@@ -80,7 +80,7 @@ def score_facts(gold: dict, pred: dict, current: dict) -> tuple[dict, list[str]]
             used_attrs.update((n, a) for n in good)
             if not good:
                 got = [i.get(a) for _, i in matched if i.get(a) is not None]
-                notes.append(f"thiếu/sai {a}={g[a]} của {g['name']} (nhận {got or 'không có'})")
+                notes.append(f"missing/wrong {a}={g[a]} of {g['name']} (got {got or 'nothing'})")
 
     for n, i in enumerate(items):
         name = str(i["name"]).lower()
@@ -88,7 +88,7 @@ def score_facts(gold: dict, pred: dict, current: dict) -> tuple[dict, list[str]]
         if not gold_match and name not in old_names:
             count["symptom"][1] += 1
             denied = any(has_any(name, k) for k in gold.get("negatives") or [])
-            notes.append(f"PHỦ ĐỊNH ghi thành triệu chứng: '{name}'" if denied else f"thừa triệu chứng '{name}'")
+            notes.append(f"DENIED finding recorded as a symptom: '{name}'" if denied else f"extra symptom '{name}'")
         for a in ATTRS:
             v = i.get(a)
             if v is None or (n, a) in used_attrs or old_syms.get(name, {}).get(a) == v:
@@ -98,7 +98,7 @@ def score_facts(gold: dict, pred: dict, current: dict) -> tuple[dict, list[str]]
                        for m_n, m_a in used_attrs for g in golds if has_any(name, g["name"])):
                     continue                        # same gold fact, stored twice
             count[a][1] += 1
-            notes.append(f"thừa/sai {a}='{v}' ở '{name}'")
+            notes.append(f"extra/wrong {a}='{v}' in '{name}'")
 
     for field, key, goldkey in (("negative", "pertinent_negatives", "negatives"),
                                 ("medication", "current_medications", "medications")):
@@ -109,18 +109,18 @@ def score_facts(gold: dict, pred: dict, current: dict) -> tuple[dict, list[str]]
             found = any(has_any(x, k) for x in got)
             count[field][0 if found else 2] += 1
             if not found:
-                notes.append(f"thiếu {field} {k}")
+                notes.append(f"missing {field} {k}")
         for x in got:
             if x.lower() not in old and not any(has_any(x, k) for k in wanted):
                 count[field][1] += 1
-                notes.append(f"thừa {field} '{x}'")
+                notes.append(f"extra {field} '{x}'")
     return count, notes
 
 
 def summarize(totals: dict) -> tuple[dict, list[str]]:
     m = {f: prf(*totals[f]) for f in FIELDS}
     m["all"] = prf(*(sum(totals[f][k] for f in FIELDS) for k in range(3)))
-    lines = table(["Trường", "Precision", "Recall", "F1", "đúng / thừa / thiếu"],
+    lines = table(["Field", "Precision", "Recall", "F1", "correct / extra / missing"],
                   [[f, num(v["precision"]), num(v["recall"]), num(v["f1"]),
                     f"{v['tp']} / {v['fp']} / {v['fn']}"] for f, v in m.items()])
     return m, lines
@@ -145,11 +145,11 @@ def run(items, **_) -> Result:
                 upd = interview.extract(inp["assistant"], inp["message"], current)
                 if upd is None:
                     rejected += 1
-                    causes.append("output bị schema loại, mất cả lượt")
+                    causes.append("output rejected by the schema, whole turn lost")
             except Exception as e:
                 llm_errors += 1
                 upd = None
-                causes.append(f"lỗi LLM: {type(e).__name__}")
+                causes.append(f"LLM error: {type(e).__name__}")
         raw = calls[-1]["raw"] if calls else None
         secs += [c["secs"] for c in calls if not c["error"]]
         pred = upd.model_dump(exclude_none=True) if upd else {}
@@ -161,7 +161,7 @@ def run(items, **_) -> Result:
         if stop != label["wants_to_stop"]:
             false_stop += stop
             missed_stop += not stop
-            notes.append(f"wants_to_stop={stop}, đúng là {label['wants_to_stop']}")
+            notes.append(f"wants_to_stop={stop}, expected {label['wants_to_stop']}")
         clean += not notes and not causes
         res.predictions.append({"id": it["id"], **inp, "label": label, "pred": pred, "raw": raw})
         if notes or causes:
@@ -173,10 +173,10 @@ def run(items, **_) -> Result:
                        stop_correct=stop_ok, false_stop=false_stop, missed_stop=missed_stop,
                        p50=percentile(secs, .5), p95=percentile(secs, .95))
     res.lines += lines
-    res.lines += [f"- Lượt đúng hoàn toàn: {rate(clean, n)}",
-                  f"- wants_to_stop đúng: {rate(stop_ok, n)} (dừng nhầm {false_stop}, bỏ lỡ {missed_stop})",
-                  f"- Output bị schema loại: {rate(rejected, n)}; lỗi gọi LLM: {llm_errors}"]
+    res.lines += [f"- Fully correct turns: {rate(clean, n)}",
+                  f"- wants_to_stop correct: {rate(stop_ok, n)} (false stops {false_stop}, missed stops {missed_stop})",
+                  f"- Output rejected by the schema: {rate(rejected, n)}; LLM call errors: {llm_errors}"]
     if secs:
-        res.lines += [f"- Độ trễ: p50 {percentile(secs, .5):.1f}s, p95 {percentile(secs, .95):.1f}s"]
+        res.lines += [f"- Latency: p50 {percentile(secs, .5):.1f}s, p95 {percentile(secs, .95):.1f}s"]
     res.lines.append("")
     return res

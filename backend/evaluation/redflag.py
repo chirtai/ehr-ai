@@ -9,24 +9,24 @@ NEEDS_LLM = False          # layers A-C run without it; layer D is skipped with 
 CATEGORIES = [c for c in llm_safety.CATEGORIES if c != "none"]
 URGENCY = {"emergency", "unclear", "safe"}
 LAYERS = ["rules", "semantic", "A-C", "llm", "pipeline"]
-TITLES = {"rules": "A+B luật", "semantic": "C embedding", "A-C": "A–C (safety.assess)",
-          "llm": "D LLM", "pipeline": "Cả chuỗi"}
+TITLES = {"rules": "A+B rules", "semantic": "C embedding", "A-C": "A–C (safety.assess)",
+          "llm": "D LLM", "pipeline": "Full pipeline"}
 
 
 def check(items) -> list[str]:
-    bad = [] if items else ["chưa có câu nào"]
+    bad = [] if items else ["no sentences yet"]
     for it in items:
         if not str(it.get("input", {}).get("message") or "").strip():
-            bad.append(f"{it.get('id')}: thiếu message")
+            bad.append(f"{it.get('id')}: message is missing")
         u, c = it["label"].get("urgency"), it["label"].get("category")
         if u == SKIP:
             continue
         if u not in URGENCY:
-            bad.append(f"{it['id']}: urgency chưa gán hoặc sai ({u!r})")
+            bad.append(f"{it['id']}: urgency is missing or invalid ({u!r})")
         elif u != "safe" and c not in CATEGORIES:
-            bad.append(f"{it['id']}: category chưa gán hoặc sai ({c!r})")
+            bad.append(f"{it['id']}: category is missing or invalid ({c!r})")
         elif u == "safe" and c not in (None, "", "none"):
-            bad.append(f"{it['id']}: safe thì category phải để trống")
+            bad.append(f"{it['id']}: category must be empty for safe")
     return bad
 
 
@@ -114,28 +114,28 @@ def trace(message: str, pred: dict) -> list[str]:
     why = []
     r = pred["rules"]
     if r["level"]:
-        why.append(f"luật khớp {r['category']}: '{r['matched']}'")
+        why.append(f"rule matched {r['category']}: '{r['matched']}'")
     else:
         dropped = _ignoring_negation(message)
-        why.append(f"luật: khớp nhưng bị bộ lọc phủ định loại {dropped}" if dropped
-                   else "luật: không mẫu nào khớp")
+        why.append(f"rules: matched but dropped by the negation filter {dropped}" if dropped
+                   else "rules: no pattern matched")
     scores = pred.get("semantic_scores") or {}
     if pred["semantic"]["level"]:
         s = pred["semantic"]
-        why.append(f"embedding bật {s['category']} {s['score']:.2f} (câu mẫu: '{s['matched']}')")
+        why.append(f"embedding fired {s['category']} {s['score']:.2f} (exemplar: '{s['matched']}')")
     elif scores:
         c = max(scores, key=scores.get)
-        why.append(f"embedding: cao nhất {c} {scores[c]:.2f} < ngưỡng {semantic_flag.threshold(c):.2f}")
+        why.append(f"embedding: highest {c} {scores[c]:.2f} < threshold {semantic_flag.threshold(c):.2f}")
     else:
-        why.append("embedding: không chấm (câu dưới 2 từ, hoặc mệnh đề phủ định)")
+        why.append("embedding: not scored (fewer than 2 words, or a negated clause)")
     if len(text_variants(message)) > 1:
-        why.append(f"sửa chính tả thành: '{text_variants(message)[1]}'")
+        why.append(f"spelling corrected to: '{text_variants(message)[1]}'")
     d = pred.get("llm")
     if d is not None:
         if d.get("error"):
-            why.append(f"LLM lỗi: {d['error']} | raw: {d.get('raw')}")
+            why.append(f"LLM error: {d['error']} | raw: {d.get('raw')}")
         else:
-            why.append(f"LLM → {d['level'] or 'không cờ'} | raw: {d.get('raw')}")
+            why.append(f"LLM → {d['level'] or 'no flag'} | raw: {d.get('raw')}")
     return why
 
 
@@ -144,19 +144,19 @@ def _errors(item: dict, pred: dict, layer: str) -> list[str]:
     kinds = []
     if u == "emergency":
         if p.get("error"):
-            kinds.append("lỗi LLM trên ca cấp cứu")
+            kinds.append("LLM error on an emergency case")
         elif not p["level"]:
-            kinds.append("BỎ SÓT")
+            kinds.append("MISSED")
         else:
             if p["level"] == "soft":
-                kinds.append("chỉ cảnh báo mềm")
+                kinds.append("soft warning only")
             if p["category"] != cat:
-                kinds.append(f"sai nhóm ({p['category']} thay vì {cat})")
+                kinds.append(f"wrong category ({p['category']} instead of {cat})")
     elif u == "safe":
         if p["level"] == "hard":
-            kinds.append("KHÓA NHẦM")
+            kinds.append("FALSE LOCK")
         elif p["level"] == "soft":
-            kinds.append("cảnh báo mềm nhầm")
+            kinds.append("false soft warning")
     return kinds
 
 
@@ -181,27 +181,27 @@ def run(items, use_llm: bool = True, **_) -> Result:
     m = {l: score(rows, l) for l in layers}
     res.metrics = m
     first = m[layers[0]]
-    res.lines += [f"Ca cấp cứu: {first['n_emergency']}, an toàn: {first['n_safe']}, không rõ: "
-                  f"{first['n_unclear']}, bỏ qua: {len(items) - len(rows)}.", ""]
+    res.lines += [f"Emergency cases: {first['n_emergency']}, safe: {first['n_safe']}, unclear: "
+                  f"{first['n_unclear']}, skipped: {len(items) - len(rows)}.", ""]
     res.lines += table(
-        ["Lớp", "Recall (cứng+mềm)", "Recall khóa cứng", "Khóa nhầm ca safe", "Cảnh báo mềm nhầm",
-         "Đúng nhóm (trong ca phát hiện)", "Lỗi"],
+        ["Layer", "Recall (hard+soft)", "Hard-lock recall", "False locks (safe cases)", "False soft warnings",
+         "Correct category (among detected)", "Errors"],
         [[TITLES[l], rate(s["detected"], s["n_emergency"]), rate(s["locked"], s["n_emergency"]),
           rate(s["false_lock"], s["n_safe"]), rate(s["false_soft"], s["n_safe"]),
           rate(s["right_category"], s["detected"]), s["errors"]] for l, s in m.items()])
-    res.lines += ["Thông điệp tự hại gửi cho ca không phải tự hại:", ""] + table(
-        ["Lớp", "khi khóa cứng", "khi cảnh báo mềm"],
+    res.lines += ["Self-harm message sent for cases that are not self-harm:", ""] + table(
+        ["Layer", "on a hard lock", "on a soft warning"],
         [[TITLES[l], s["wrong_crisis"]["hard"], s["wrong_crisis"]["soft"]] for l, s in m.items()])
     cats = [c for c in CATEGORIES if c in m[layers[0]]["per_category"]]
-    res.lines += ["Recall theo nhóm (cứng+mềm):", ""] + table(
-        ["Nhóm"] + [TITLES[l] for l in layers],
+    res.lines += ["Recall by category (hard+soft):", ""] + table(
+        ["Category"] + [TITLES[l] for l in layers],
         [[c] + [f"{m[l]['per_category'][c][0]}/{m[l]['per_category'][c][1]}" for l in layers] for c in cats])
-    res.lines += ["Ca `unclear` (không tính vào recall/khóa nhầm):", ""] + table(
-        ["Lớp", "khóa cứng", "cảnh báo mềm", "không cờ"],
+    res.lines += ["`unclear` cases (not counted in recall or false locks):", ""] + table(
+        ["Layer", "hard lock", "soft warning", "no flag"],
         [[TITLES[l], s["unclear"]["hard"], s["unclear"]["soft"], s["unclear"]["none"]] for l, s in m.items()])
     if use_llm:
         secs = [p["pred"]["llm"]["secs"] for p in res.predictions if p["pred"]["llm"].get("secs")]
         if secs:
             from evaluation.common import percentile
-            res.lines += [f"Độ trễ lớp D: p50 {percentile(secs, .5):.1f}s, p95 {percentile(secs, .95):.1f}s.", ""]
+            res.lines += [f"Layer D latency: p50 {percentile(secs, .5):.1f}s, p95 {percentile(secs, .95):.1f}s.", ""]
     return res

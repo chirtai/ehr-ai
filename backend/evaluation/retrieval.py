@@ -19,9 +19,9 @@ def check(data) -> list[str]:
         if label.get("done") == SKIP:
             continue
         if label.get("done") is not True:
-            bad.append(f"{it['id']}: done chưa là true")
+            bad.append(f"{it['id']}: done is not true")
         elif not isinstance(label.get("relevant"), list) or set(label["relevant"]) - known:
-            bad.append(f"{it['id']}: relevant phải là danh sách id bệnh án (n01...)")
+            bad.append(f"{it['id']}: relevant must be a list of note ids (n01...)")
     return bad
 
 
@@ -69,10 +69,11 @@ def run(data, use_llm: bool = True, **_) -> Result:
             if missed:
                 plain = vector.SearchFilters(text=q)
                 order = [ids[h["encounter_id"]] for h in vector.search(plain, limit=len(ids), client=client)]
-                causes = [f"bộ lọc: {vector.describe(f)}", f"top 10: {top}"]
-                causes += [f"{m}: {'bị bộ lọc loại hoặc ngoài top 10' if m not in top else f'hạng {top.index(m) + 1}'}; "
-                           f"hạng khi không lọc: {order.index(m) + 1}" for m in missed]
-                res.errors.append({"id": it["id"], "kind": f"thiếu trong top 5: {missed}", "input": it["input"],
+                causes = [f"filters: {vector.describe(f)}", f"top 10: {top}"]
+                causes += [f"{m}: "
+                           f"{'filtered out or outside the top 10' if m not in top else f'rank {top.index(m) + 1}'}; "
+                           f"rank without filters: {order.index(m) + 1}" for m in missed]
+                res.errors.append({"id": it["id"], "kind": f"missing from the top 5: {missed}", "input": it["input"],
                                    "label": label, "causes": causes})
     finally:
         settings.qdrant_collection = old
@@ -85,11 +86,11 @@ def run(data, use_llm: bool = True, **_) -> Result:
     res.metrics = {"queries": len(rows), "p5": mean("p5"), "p5_max": mean("p5_max"),
                    "recall10": mean("recall10"), "mrr": mean("mrr"), "model": vector.model_name()}
     if rows and res.metrics["p5"] is not None:
-        res.lines += [f"- precision@5 trung bình: {res.metrics['p5']:.2f} (tối đa đạt được với nhãn này: "
+        res.lines += [f"- mean precision@5: {res.metrics['p5']:.2f} (maximum reachable with these labels: "
                       f"{res.metrics['p5_max']:.2f})",
                       f"- recall@10: {res.metrics['recall10']:.2f}", f"- MRR: {res.metrics['mrr']:.2f}",
-                      f"- Model embedding: {vector.model_name()}; {len(data['notes'])} bệnh án", ""]
-        res.lines += table(["Truy vấn", "P@5 / tối đa", "recall@10", "bộ lọc"],
+                      f"- Embedding model: {vector.model_name()}; {len(data['notes'])} notes", ""]
+        res.lines += table(["Query", "P@5 / maximum", "recall@10", "filters"],
                            [[r["q"], f"{r['p5']:.1f} / {r['p5_max']:.1f}",
                              "n/a" if r["recall10"] is None else f"{r['recall10']:.2f}", r["filters"]]
                             for r in rows])

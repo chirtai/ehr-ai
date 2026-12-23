@@ -33,7 +33,7 @@ def check(items) -> list[str]:
         if label.get("done") == SKIP:
             continue
         if label.get("done") is not True:
-            bad.append(f"{it['id']}: done chưa là true")
+            bad.append(f"{it['id']}: done is not true")
             continue
         bad += extraction.check_facts(label, it["id"])
     return bad
@@ -83,7 +83,7 @@ def run(items, runs: int = RUNS, **_) -> Result:
     kept = [it for it in items if it["label"].get("done") != SKIP]
     for i, it in enumerate(kept, 1):
         for r in range(1, runs + 1):
-            print(f"  {NAME}: {i}/{len(kept)} lần {r}/{runs}", flush=True)
+            print(f"  {NAME}: {i}/{len(kept)} run {r}/{runs}", flush=True)
             out = converse(it["input"])
             counts, notes = extraction.score_facts(it["label"], out["data"], {})
             for f in extraction.FIELDS:
@@ -96,13 +96,13 @@ def run(items, runs: int = RUNS, **_) -> Result:
             failed += bool(out["failed"])
             secs += [t["secs"] for t in out["turns"]]
             res.predictions.append({"id": it["id"], "run": r, "label": it["label"], **out})
-            problems = notes + [f"hỏi lặp ({t['item']}): {t['reply']}" for t in qs if t["repeated"]]
+            problems = notes + [f"repeated question ({t['item']}): {t['reply']}" for t in qs if t["repeated"]]
             if out["failed"]:
-                problems.append("hội thoại dừng vì lỗi: " + out["failed"])
+                problems.append("dialogue stopped by an error: " + out["failed"])
             if problems:
                 script = []
                 for t in out["turns"]:
-                    script += [f"BN: {t['patient']}", f"Bot [{t.get('item', 'kết thúc')}]: {t['reply']}"]
+                    script += [f"Patient: {t['patient']}", f"Bot [{t.get('item', 'end')}]: {t['reply']}"]
                 res.errors.append({"id": f"{it['id']}#{r}", "kind": "; ".join(problems), "input": it["input"],
                                    "label": it["label"], "causes": script})
 
@@ -110,14 +110,15 @@ def run(items, runs: int = RUNS, **_) -> Result:
     n = len(lengths)
     res.metrics.update(dialogues=n, runs=runs, mean_turns=sum(lengths) / n if n else None,
                        questions=questions, repeated=repeated, replaced=replaced, failed=failed)
-    res.lines += [f"{len(kept)} bệnh nhân giả × {runs} lần. Dữ kiện trong hồ sơ cuối so với nhãn:", ""] + lines
-    res.lines += [f"- Số lượt bệnh nhân trung bình: {res.metrics['mean_turns']:.1f}" if n else "",
-                  f"- Câu hỏi lặp (đã hỏi hoặc đã biết): {rate(repeated, questions)}",
-                  f"- Câu của model bị thay bằng câu cố định: {rate(replaced, questions)}",
-                  f"- Hội thoại đứt vì lỗi: {failed}/{n}"]
+    res.lines += [f"{len(kept)} simulated patients × {runs} runs. "
+                  "Facts in the final record against the labels:", ""] + lines
+    res.lines += [f"- Mean patient turns: {res.metrics['mean_turns']:.1f}" if n else "",
+                  f"- Repeated questions (already asked or already known): {rate(repeated, questions)}",
+                  f"- Model questions replaced by a fixed question: {rate(replaced, questions)}",
+                  f"- Dialogues stopped by an error: {failed}/{n}"]
     if secs:
         from evaluation.common import percentile
-        res.lines.append(f"- Độ trễ mỗi lượt (không gồm lớp an toàn): p50 {percentile(secs, .5):.1f}s, "
+        res.lines.append(f"- Latency per turn (safety layers excluded): p50 {percentile(secs, .5):.1f}s, "
                          f"p95 {percentile(secs, .95):.1f}s")
     res.lines.append("")
     return res

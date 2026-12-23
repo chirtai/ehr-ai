@@ -17,9 +17,9 @@ from evaluation.common import BACKEND, RESULTS, TESTSET, code_hash, load, sha256
 
 MODULES = {m.NAME: m for m in (redflag, extraction, dialogues, triage, soap, query_parse, retrieval,
                                allergy, anonymize)}
-TITLES = {"redflag": "Phát hiện cấp cứu", "extraction": "Trích xuất dữ kiện", "dialogues": "Hội thoại hỏi bệnh",
-          "triage": "Ưu tiên và chuyên khoa", "soap": "Bệnh án SOAP", "query_parse": "Phân tích truy vấn",
-          "retrieval": "Tìm bệnh án tương tự", "allergy": "Kiểm tra dị ứng", "anonymize": "Ẩn danh"}
+TITLES = {"redflag": "Emergency detection", "extraction": "Fact extraction", "dialogues": "Intake dialogues",
+          "triage": "Priority and specialty", "soap": "SOAP notes", "query_parse": "Query parsing",
+          "retrieval": "Similar-note search", "allergy": "Allergy check", "anonymize": "Anonymization"}
 
 
 def _texts(testset: Path):
@@ -60,16 +60,16 @@ def lock(testset: Path, names) -> None:
     bad = problems(testset, names)
     for n in names:
         if bad[n]:
-            print(f"  chưa khóa {n}: còn {len(bad[n])} mục chưa gán")
+            print(f"  not locked {n}: found {len(bad[n])} label problems")
             continue
         digest = sha256(testset / f"{n}.yaml")
         if n in manifest and manifest[n]["sha256"] != digest:
-            print(f"  CẢNH BÁO {n}: nhãn đã đổi so với lần khóa {manifest[n]['locked_at']}")
+            print(f"  WARNING {n}: labels changed since the lock of {manifest[n]['locked_at']}")
             manifest[n].setdefault("previous", []).append(
                 {k: manifest[n][k] for k in ("sha256", "locked_at")})
         if manifest.get(n, {}).get("sha256") != digest:
             manifest.setdefault(n, {}).update(sha256=digest, locked_at=datetime.now().isoformat(timespec="seconds"))
-        print(f"  đã khóa {n}")
+        print(f"  locked {n}")
     path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
 
@@ -109,13 +109,14 @@ def terminology_status() -> str:
             rows = db.execute(text("SELECT system, count(*) FROM terminology.concept GROUP BY system")).all()
         finally:
             db.close()
-        return ("chưa đo. DB có " + ", ".join(f"{s}: {n}" for s, n in rows)) if rows else "chưa đo (DB trống)"
+        return ("not measured. The DB has " + ", ".join(f"{s}: {n}" for s, n in rows)) \
+            if rows else "not measured (empty DB)"
     except Exception as e:
-        return f"chưa đo (không đọc được DB: {type(e).__name__})"
+        return f"not measured (cannot read the DB: {type(e).__name__})"
 
 
 def write_errors(path: Path, results: dict) -> None:
-    out = ["# Ca sai (truy vết tự động)", ""]
+    out = ["# Failed cases (traced automatically)", ""]
     for name, res in results.items():
         out += [f"## {TITLES[name]} ({len(res.errors)})", ""]
         for e in res.errors:
@@ -123,7 +124,7 @@ def write_errors(path: Path, results: dict) -> None:
             if e.get("input") is not None:
                 out.append(f"- input: `{json.dumps(e['input'], ensure_ascii=False)}`")
             if e.get("label") is not None:
-                out.append(f"- nhãn: `{json.dumps(e['label'], ensure_ascii=False)}`")
+                out.append(f"- label: `{json.dumps(e['label'], ensure_ascii=False)}`")
             out += [f"- {c}" for c in e.get("causes", [])] + [""]
     path.write_text("\n".join(out), encoding="utf-8")
 
@@ -134,22 +135,22 @@ def evaluate(testset: Path, out: Path, names, use_llm: bool, runs: int) -> int:
     skipped, ready = {}, []
     for n in names:
         if bad[n]:
-            skipped[n] = f"còn {len(bad[n])} mục chưa gán nhãn"
+            skipped[n] = f"found {len(bad[n])} label problems"
         elif manifest.get(n, {}).get("sha256") != sha256(testset / f"{n}.yaml"):
-            skipped[n] = "chưa khóa hoặc file đã đổi sau khi khóa (chạy --lock)"
+            skipped[n] = "not locked, or the file changed after the lock (run --lock)"
         elif MODULES[n].NEEDS_LLM and not use_llm:
-            skipped[n] = "cần LLM (--no-llm)"
+            skipped[n] = "needs the LLM (--no-llm was given)"
         else:
             ready.append(n)
     if not ready:
-        print("Không module nào chạy được:", json.dumps(skipped, ensure_ascii=False, indent=2))
+        print("No module can run:", json.dumps(skipped, ensure_ascii=False, indent=2))
         return 1
     if use_llm:
         try:                                              # fail early, and load the model once
             llm.chat(model=settings.llm_model, system="Reply OK.",
                      messages=[{"role": "user", "content": "OK?"}], max_tokens=3)
         except llm.LLMError as e:
-            print(f"Ollama không trả lời ({e}). Chạy `docker compose up -d ollama` hoặc dùng --no-llm.")
+            print(f"Ollama does not answer ({e}). Run `docker compose up -d ollama` or use --no-llm.")
             return 1
 
     out.mkdir(parents=True, exist_ok=False)
@@ -168,24 +169,24 @@ def evaluate(testset: Path, out: Path, names, use_llm: bool, runs: int) -> int:
     predictions.close()
     if use_llm:
         ps = (ollama("/api/ps") or {}).get("models", [])
-        env["processor"] = {m["name"]: f"{m.get('size_vram', 0) / max(m.get('size', 1), 1):.0%} trong VRAM"
+        env["processor"] = {m["name"]: f"{m.get('size_vram', 0) / max(m.get('size', 1), 1):.0%} in VRAM"
                             for m in ps}
 
     source = testset / "LABEL_SOURCE.md"
-    report = ["# Báo cáo đánh giá", "", *([source.read_text(encoding="utf-8").strip(), ""] if source.exists() else []),
+    report = ["# Evaluation report", "", *([source.read_text(encoding="utf-8").strip(), ""] if source.exists() else []),
               "```json", json.dumps(env, ensure_ascii=False, indent=2), "```", ""]
     for n in names:
         report += [f"## {TITLES[n]}", ""]
-        report += results[n].lines if n in results else [f"**Chưa đo**: {skipped[n]}.", ""]
-    report += ["## Tra cứu ICD / thuốc", "", terminology_status(), ""]
+        report += results[n].lines if n in results else [f"**Not measured**: {skipped[n]}.", ""]
+    report += ["## ICD / drug lookup", "", terminology_status(), ""]
     (out / "report.md").write_text("\n".join(report), encoding="utf-8")
     (out / "metrics.json").write_text(json.dumps(
         {"environment": env, "skipped": skipped, "metrics": {n: r.metrics for n, r in results.items()}},
         ensure_ascii=False, indent=2), encoding="utf-8")
     write_errors(out / "errors.md", results)
-    print(f"\nKết quả: {out}")
+    print(f"\nResults: {out}")
     for n, why in skipped.items():
-        print(f"  chưa đo {n}: {why}")
+        print(f"  not measured {n}: {why}")
     return 0
 
 
@@ -215,11 +216,11 @@ def main(argv=None) -> int:
     if a.check:
         bad = problems(a.testset, names)
         for n, errs in bad.items():
-            print(f"{n}: {'đủ nhãn' if not errs else f'{len(errs)} vấn đề'}")
+            print(f"{n}: {'labels complete' if not errs else f'{len(errs)} problems'}")
             for e in errs[:8]:
                 print("   ", e)
         dup = overlaps(a.testset)
-        print("trùng với dữ liệu phát triển / prompt:", dup or "không")
+        print("overlap with development data / prompts:", dup or "none")
         return 1 if any(bad.values()) or dup else 0
     if a.lock:
         lock(a.testset, names)

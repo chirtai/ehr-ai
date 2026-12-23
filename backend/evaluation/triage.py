@@ -15,9 +15,9 @@ def check(items) -> list[str]:
         if level == SKIP:
             continue
         if level not in triage.LEVEL_ORDER:
-            bad.append(f"{it['id']}: level chưa gán hoặc sai ({level!r})")
+            bad.append(f"{it['id']}: level is missing or invalid ({level!r})")
         if not spec or not isinstance(spec, list) or set(spec) - SPECIALTIES:
-            bad.append(f"{it['id']}: specialty phải là danh sách trong {sorted(SPECIALTIES)}")
+            bad.append(f"{it['id']}: specialty must be a list drawn from {sorted(SPECIALTIES)}")
     return bad
 
 
@@ -45,18 +45,19 @@ def run(items, **_) -> Result:
                                 "pred": {"level": r.level, "score": r.score, "specialty": r.specialty}})
         kinds = []
         if d:
-            kinds.append(f"{'CHẤM THẤP' if d < 0 else 'chấm cao'}: {r.level} ({r.score}đ), đúng là {label['level']}")
+            kinds.append(f"{'UNDER-TRIAGED' if d < 0 else 'over-triaged'}: {r.level} (score {r.score}), "
+                         f"expected {label['level']}")
         if not ok_spec:
-            kinds.append(f"sai chuyên khoa: {r.specialty}, đúng là {label['specialty']}")
+            kinds.append(f"wrong specialty: {r.specialty}, expected {label['specialty']}")
         if kinds:
             res.errors.append({"id": it["id"], "kind": "; ".join(kinds), "input": inp, "label": label,
                                "causes": factors})
     res.metrics = {"n": n, "under": under, "over": over, "exact": exact, "specialty_correct": spec_ok,
                    "confusion": confusion}
-    res.lines += [f"- Chấm thấp hơn nhãn (under): {rate(under, n)}",
-                  f"- Chấm cao hơn nhãn (over): {rate(over, n)}",
-                  f"- Đúng mức: {rate(exact, n)}",
-                  f"- Đúng chuyên khoa: {rate(spec_ok, n)}", "",
-                  "Ma trận nhầm lẫn (hàng = nhãn, cột = hệ thống):", ""]
-    res.lines += table(["nhãn \\ hệ thống"] + LEVELS, [[a] + [confusion[a][b] for b in LEVELS] for a in LEVELS])
+    res.lines += [f"- Below the label (under-triage): {rate(under, n)}",
+                  f"- Above the label (over-triage): {rate(over, n)}",
+                  f"- Correct level: {rate(exact, n)}",
+                  f"- Correct specialty: {rate(spec_ok, n)}", "",
+                  "Confusion matrix (rows = label, columns = system):", ""]
+    res.lines += table(["label \\ system"] + LEVELS, [[a] + [confusion[a][b] for b in LEVELS] for a in LEVELS])
     return res

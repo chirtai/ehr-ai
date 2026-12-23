@@ -54,7 +54,7 @@ def run(items, use_llm: bool = True, runs: int = RUNS, **_) -> Result:
         total_facts += len(wanted)
         missing += len(lost)
         if lost:
-            res.errors.append({"id": it["id"], "kind": "bản mẫu thiếu dữ kiện", "input": it["input"],
+            res.errors.append({"id": it["id"], "kind": "template is missing facts", "input": it["input"],
                                "causes": lost})
         pred = {"id": it["id"], "template_S": draft["S"], "missing": lost, "runs": []}
         res.predictions.append(pred)
@@ -62,7 +62,7 @@ def run(items, use_llm: bool = True, runs: int = RUNS, **_) -> Result:
             continue
         seen: dict[str, dict] = {}
         for r in range(1, runs + 1):
-            print(f"  {NAME}: {i}/{len(items)} lần {r}/{runs}", flush=True)
+            print(f"  {NAME}: {i}/{len(items)} run {r}/{runs}", flush=True)
             with record_llm() as calls:
                 polished, problems = soap.polish_subjective(draft)
             tries += 1
@@ -79,7 +79,7 @@ def run(items, use_llm: bool = True, runs: int = RUNS, **_) -> Result:
             pred["runs"].append({"accepted": polished is not None, "problems": problems, "text": text,
                                  "raw": raw, "secs": calls[-1]["secs"] if calls else None})
             if problems:
-                res.errors.append({"id": f"{it['id']}#{r}", "kind": "bản viết lại bị loại", "input": None,
+                res.errors.append({"id": f"{it['id']}#{r}", "kind": "rewrite rejected", "input": None,
                                    "causes": problems + [f"output: {text or raw}"]})
             if text:
                 entry = seen.setdefault(text, {"case": it["id"], "runs": [], "facts": draft["meta"]["s_body"],
@@ -89,22 +89,24 @@ def run(items, use_llm: bool = True, runs: int = RUNS, **_) -> Result:
 
     res.metrics = {"cases": len(items), "facts": total_facts, "template_missing": missing,
                    "tries": tries, "accepted": accepted, "reasons": reasons, "unusable_output": llm_errors}
-    res.lines += [f"- Bản mẫu giữ dữ kiện: {rate(total_facts - missing, total_facts)}"]
+    res.lines += [f"- Facts kept by the template: {rate(total_facts - missing, total_facts)}"]
     if use_llm:
-        res.lines += [f"- Bản viết lại được bộ kiểm tra nhận: {rate(accepted, tries)} "
-                      "(các lần chạy cùng ca không độc lập, khoảng tin cậy chỉ tham khảo)",
-                      f"- Output không dùng được: {llm_errors}/{tries}", ""]
-        res.lines += table(["Lý do bị loại", "số lần"], sorted(reasons.items(), key=lambda x: -x[1]))
+        res.lines += [f"- Rewrites accepted by the checker: {rate(accepted, tries)} "
+                      "(runs of the same case are not independent, so the interval is only indicative)",
+                      f"- Unusable output: {llm_errors}/{tries}", ""]
+        res.lines += table(["Rejection reason", "count"], sorted(reasons.items(), key=lambda x: -x[1]))
         res.metrics["sheet"] = sheet
-        res.lines += ["Sai ý trong bản được nhận và loại oan: **chưa đo** (chờ chấm `soap_review.yaml`).", ""]
+        res.lines += ["Wrong meaning in accepted rewrites and wrongly rejected rewrites: "
+                      "**not measured** (`soap_review.yaml` is not graded yet).", ""]
     else:
         res.lines.append("")
     return res
 
 
-HEADER = ("# Chấm từng bản viết lại: so `rewrite` với `facts`.\n"
-          "# verdict: ok (đúng ý, đủ) | wrong_meaning (sai ý hoặc thêm thông tin) | missing_info (mất thông tin)\n"
-          "# Xong thì chạy: python -m evaluation.run --score-soap <đường dẫn file này>\n")
+HEADER = ("# Grade each rewrite: compare `rewrite` with `facts`.\n"
+          "# verdict: ok (correct and complete) | wrong_meaning (wrong or added information) "
+          "| missing_info (lost information)\n"
+          "# Then run: python -m evaluation.run --score-soap <path to this file>\n")
 
 
 def write_sheet(path, sheet: list[dict]) -> None:
@@ -115,7 +117,7 @@ def write_sheet(path, sheet: list[dict]) -> None:
 def score_review(sheet: list[dict], predictions: list[dict]) -> list[str]:
     bad = [f"{e['case']} runs {e['runs']}" for e in sheet if e.get("verdict") not in VERDICTS]
     if bad:
-        raise SystemExit("Chưa chấm xong: " + ", ".join(bad))
+        raise SystemExit("Not graded yet: " + ", ".join(bad))
     by_case = {p["id"]: p["runs"] for p in predictions}
     acc = {v: 0 for v in VERDICTS}
     rej = {v: 0 for v in VERDICTS}
@@ -125,11 +127,11 @@ def score_review(sheet: list[dict], predictions: list[dict]) -> list[str]:
             run_ = by_case[e["case"]][r - 1]
             (acc if run_["accepted"] else rej)[e["verdict"]] += 1
             if run_["accepted"] != (e["verdict"] == "ok"):
-                kind = "NHẬN NHẦM" if run_["accepted"] else "loại oan"
+                kind = "WRONGLY ACCEPTED" if run_["accepted"] else "wrongly rejected"
                 lines.append(f"- {kind} {e['case']}#{r}: verdict={e['verdict']} {e.get('note') or ''} "
                              f"{'; '.join(run_['problems'])}")
     n_acc, n_rej = sum(acc.values()), sum(rej.values())
-    return ["## SOAP: kết quả chấm tay", "",
-            f"- Bản được nhận nhưng sai: {rate(n_acc - acc['ok'], n_acc)} "
-            f"(sai ý {acc['wrong_meaning']}, mất thông tin {acc['missing_info']})",
-            f"- Bản bị loại nhưng thật ra đúng: {rate(rej['ok'], n_rej)}", ""] + lines
+    return ["## SOAP: grading results", "",
+            f"- Accepted but wrong: {rate(n_acc - acc['ok'], n_acc)} "
+            f"(wrong meaning {acc['wrong_meaning']}, missing information {acc['missing_info']})",
+            f"- Rejected but actually correct: {rate(rej['ok'], n_rej)}", ""] + lines
