@@ -148,3 +148,46 @@ def test_upgrade_keeps_head_and_template_and_does_not_mutate():
     assert d["S"] == before and d["meta"]["source"] == "template"       # input untouched
     assert new["S"].startswith("Reason for visit") and new["S"].endswith(GOOD)
     assert new["S_template"] == before and new["meta"]["source"] == "llm_validated"
+
+
+# ---------- allergies: the patient's words next to the chart ----------
+def test_patient_denies_an_allergy_that_is_on_the_chart():
+    d = build(data={**DATA, "allergies_none": True})
+    assert "Allergies reported by the patient: none." in d["S"]
+    assert "Allergies: Penicillin - Hives." in d["S"]                 # the chart is still shown
+    assert "ALLERGY MISMATCH" in d["P"] and any("Allergy mismatch" in f for f in d["flags"])
+
+
+@pytest.mark.parametrize("reported,none,chart,expected", [
+    ([], True, [], []),
+    ([], False, ["Penicillin - Hives"], []),                           # not asked: a gap, no conflict
+    (["penicillin"], False, ["Penicillin - Hives"], []),
+    (["latex"], False, [], ["patient reports latex, not found on the chart"]),
+    (["latex"], False, ["Penicillin - Hives"],
+     ["patient reports latex, not found on the chart",
+      "chart lists Penicillin - Hives, not mentioned by the patient"]),
+    (["hives from latex"], False, ["Penicillin - Hives"],              # same reaction, other substance
+     ["patient reports hives from latex, not found on the chart",
+      "chart lists Penicillin - Hives, not mentioned by the patient"]),
+])
+def test_allergy_mismatches(reported, none, chart, expected):
+    assert soap.allergy_mismatches(reported, none, chart) == expected
+
+
+def test_allergies_not_asked_are_a_gap():
+    d = build()
+    assert "Allergies reported by the patient: not collected." in d["S"]
+    assert "Not collected at intake" in d["A"] and "allergies" in d["A"]
+    assert "MISMATCH" not in d["P"]
+
+
+def test_llm_rewrite_never_sees_the_reported_allergies():
+    d = build(data={**DATA, "allergies_none": True})
+    assert "reported by the patient: none" not in d["meta"]["s_body"]
+    assert "Allergies reported by the patient: none." in soap.upgrade_draft(d, GOOD)["S"]
+
+
+def test_rewrite_that_loses_an_associated_symptom_is_rejected():
+    meta = build(data={**DATA, "associated_symptoms": ["feel tired"]})["meta"]
+    problems = soap.validate_polish(meta["s_body"], GOOD, meta["required"], meta["negatives"])
+    assert "dropped fact: feel tired" in problems

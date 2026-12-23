@@ -12,6 +12,7 @@ from app.db.session import SessionLocal
 from app.services import llm
 from app.services.interview import _FORBIDDEN as FORBIDDEN_PHRASES
 from app.services.interview import missing_items, scrub
+from app.services.text_norm import normalize
 
 log = logging.getLogger(__name__)
 
@@ -23,7 +24,8 @@ NOT_DIAGNOSED = ("No diagnosis has been made by this system. Diagnosis and diffe
 GAP_LABELS = {
     "chief_complaint": "main complaint", "duration": "duration", "severity": "severity",
     "location": "location of the problem", "associated": "associated symptoms",
-    "medications": "current medications",
+    "medications": "current medications", "allergies": "allergies",
+    "modifiers": "what makes it better or worse",
 }
 
 
@@ -60,6 +62,31 @@ def _dedupe(items: list[str]) -> list[str]:
     return out
 
 
+def allergy_mismatches(reported: list[str], reports_none: bool, chart: list[str]) -> list[str]:
+    """Differences between what the patient said and the chart ("Penicillin - Hives").
+
+    Only names are compared, so a brand name can show up as a difference: better one check too
+    many than a missed allergy. The chart itself is never changed.
+    """
+    def words(text: str) -> set[str]:
+        return {w for w in normalize(text).replace("|", " ").split() if len(w) >= 4}
+
+    if reports_none:
+        return ([f"chart lists {'; '.join(chart)}, but the patient reports no allergies"]
+                if chart else [])
+    if not reported:
+        return []                                   # not asked or not answered: listed as a gap
+    substances = {c: words(c.split(" - ")[0]) for c in chart}
+    new = [r for r in reported if not any(words(r) & w for w in substances.values())]
+    unmentioned = [c for c, w in substances.items() if not any(words(r) & w for r in reported)]
+    out = []
+    if new:
+        out.append(f"patient reports {'; '.join(new)}, not found on the chart")
+    if unmentioned:
+        out.append(f"chart lists {'; '.join(unmentioned)}, not mentioned by the patient")
+    return out
+
+
 # ---------------- the deterministic draft ----------------
 def build_template(*, data, ctx, enc, first_message: str | None = None) -> dict:
     """Build the SOAP draft from structured data only. Pure function: no DB, no LLM.
@@ -76,11 +103,17 @@ def build_template(*, data, ctx, enc, first_message: str | None = None) -> dict:
     chronic, surgeries = _strs(ctx.get("chronic")), _strs(ctx.get("surgeries"))
     family, allergies = _strs(ctx.get("family")), _strs(ctx.get("allergies"))
 
+    reported = _strs(data.get("reported_allergies"))
+    reports_none = bool(data.get("allergies_none")) and not reported
+
     # ----- S -----
     head = ""
     if first_message and first_message.strip():
         words = re.sub(r"\s+", " ", scrub(first_message)).replace('"', "'")[:300]
-        head = f'Reason for visit (patient\'s words): "{words}"'
+        head = f'Reason for visit (patient\'s words): "{words}"\n'
+    # In the head, which the LLM never rewrites: it must not blend this with the chart allergies
+    head += "Allergies reported by the patient: " + (
+        ", ".join(reported) if reported else "none" if reports_none else "not collected") + "."
 
     body = []
     complaint = str(data.get("chief_complaint") or "").strip()
@@ -156,12 +189,15 @@ def build_template(*, data, ctx, enc, first_message: str | None = None) -> dict:
     else:
         p.append("No allergies recorded on the chart: confirm with the patient before "
                  "prescribing.")
+    for mismatch in allergy_mismatches(reported, reports_none, allergies):
+        p.append(f"ALLERGY MISMATCH, verify with the patient: {mismatch}.")
+        flags.append(f"Allergy mismatch: {mismatch}")
     if gaps:
         p.append("The clinician may wish to ask about: " + ", ".join(gaps) + ".")
 
     required = _dedupe([str(s["name"]) for s in syms]
                        + [str(s["duration"]) for s in syms if s.get("duration")]
-                       + negs + meds + chronic + surgeries + family + allergies)
+                       + assoc + negs + meds + chronic + surgeries + family + allergies)
     return {
         "S": s_text, "O": O_TEXT, "A": "\n".join(a), "P": "\n".join(p), "flags": flags,
         "meta": {"source": "template", "generated_at": datetime.now(timezone.utc).isoformat(),
