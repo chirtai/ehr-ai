@@ -6,7 +6,7 @@ from sqlalchemy import text
 from app.db import session
 
 ACTIONS = ("llm_safety_error", "redflag_error", "interview_error", "allergy_override", "search",
-           "login_failed", "abandon_intake", "sign", "red_flag", "red_flag_soft")
+           "login_failed", "abandon_intake", "escalate_intake", "sign", "red_flag", "red_flag_soft")
 
 
 def window(day: date) -> tuple[datetime, datetime]:

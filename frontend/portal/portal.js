@@ -45,6 +45,7 @@ function start() {
 
 /* ---------------- queue ---------------- */
 const LEVEL = { urgent: "Urgent", semi_urgent: "Semi-urgent", normal: "Normal" };
+const STATUS = { intake: "intake in progress" };     // other statuses are shown as they are
 const SPECIALTIES = ["emergency", "cardiology", "respiratory", "neurology", "gastroenterology", "ent",
   "musculoskeletal", "urology", "dermatology", "mental_health", "general_medicine"];
 
@@ -70,7 +71,7 @@ async function showQueue() {
       h("td", {}, c.specialty || ""),
       h("td", {}, c.patient_name + " (" + c.age + c.sex + ")"),
       h("td", {}, Math.round(c.wait_minutes) + " min"),
-      h("td", {}, c.status + (c.assigned_to ? " · " + c.assigned_to : "")),
+      h("td", {}, (STATUS[c.status] || c.status) + (c.assigned_to ? " · " + c.assigned_to : "")),
       h("td", { class: "why", title: c.why.join("\n") }, c.why.slice(0, 2).join(", ")),
       h("td", {}, h("button", { onclick: () => { location.hash = "case/" + c.id; } }, "Open")))));
   }
@@ -113,7 +114,8 @@ async function showCase(id, keep) {
     e.status === "done" ? h("span", { class: "badge clear" }, "Signed") : null,
     free ? h("button", { onclick: () => act(api(url + "/claim", { method: "POST" })) }, "Take this case") : null,
     edit ? h("button", { class: "secondary", onclick: () => act(api(url + "/release", { method: "POST" })) }, "Release") : null,
-    !edit && !free && e.status !== "done" ? h("span", { class: "hint" }, "Read only: assigned to " + (e.assigned_to || "another doctor")) : null);
+    e.status === "intake" ? h("span", { class: "hint" }, "Read only: the patient is still answering questions. Reload to see new messages.") : null,
+    !edit && !free && e.status !== "done" && e.status !== "intake" ? h("span", { class: "hint" }, "Read only: assigned to " + (e.assigned_to || "another doctor")) : null);
 
   /* SOAP */
   const soapBox = h("section", {}, h("h3", {}, "SOAP note"),
@@ -224,7 +226,7 @@ async function showCase(id, keep) {
     ? h("div", { class: "alert" }, "Red flag (" + e.red_flag_level + "): " + (e.red_flag_type || "") + " via " + (e.red_flag_source || "?")) : null;
   const patientBox = h("section", {}, h("h3", {}, p.name + " · " + p.age + p.sex),
     h("p", {}, h("span", { class: "badge " + e.triage_level }, (LEVEL[e.triage_level] || "?") + " " + (e.triage_score ?? "?") + "/100"),
-      " " + (e.specialty || ""), " · ", e.status, e.assigned_to ? " · " + e.assigned_to : ""),
+      " " + (e.specialty || ""), " · ", STATUS[e.status] || e.status, e.assigned_to ? " · " + e.assigned_to : ""),
     flagBox, allergyBox,
     h("h3", {}, "History"),
     p.history.length ? h("ul", {}, p.history.map((x) => h("li", {}, x.type + ": " + x.description + (x.year ? " (" + x.year + ")" : "")))) : h("p", { class: "hint" }, "None recorded."),

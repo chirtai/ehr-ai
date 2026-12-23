@@ -48,11 +48,12 @@ def env(monkeypatch, tmp_path):
     admin.dispose()
 
 
-def add_encounter(db, status, created=None, msg_at=None):
+def add_encounter(db, status, created=None, msg_at=None, **fields):
     p = m.Patient(full_name_enc=encrypt_text("Test Person"), dob=date(1980, 1, 1), sex="M")
     db.add(p)
     db.flush()
-    e = m.Encounter(patient_id=p.id, status=status, created_at=created or NOW, updated_at=created or NOW)
+    e = m.Encounter(patient_id=p.id, status=status, created_at=created or NOW, updated_at=created or NOW,
+                    **fields)
     db.add(e)
     db.flush()
     if msg_at:
@@ -114,6 +115,24 @@ def test_housekeeping_abandons_only_stale_intakes(env):
         audit = c.execute(text("SELECT resource FROM audit_log WHERE action='abandon_intake'")).scalars().all()
     assert got == status and audit == [f"encounter:{stale.id}"]
     assert housekeeping.run()["abandoned"] == 0                 # idempotent
+    db.close()
+
+
+def test_housekeeping_hands_a_stale_flagged_intake_to_a_doctor(env):
+    db = session.SessionLocal()
+    old = NOW - timedelta(hours=10)
+    soft = {"red_flag": True, "red_flag_level": "soft", "red_flag_type": "suicide_self_harm"}
+    flagged = add_encounter(db, "intake", created=old, **soft)
+    chatting = add_encounter(db, "intake", created=old, msg_at=NOW - timedelta(minutes=5), **soft)
+    plain = add_encounter(db, "intake", created=old)
+    out = housekeeping.run()
+    assert out["abandoned"] == 1 and out["flagged_sent_to_queue"] == 1
+    with env.connect() as c:
+        got = {r.id: r.status for r in c.execute(text("SELECT id, status FROM encounters"))}
+        audit = {(r.action, r.resource) for r in c.execute(text("SELECT action, resource FROM audit_log"))}
+    assert got == {flagged.id: "waiting", chatting.id: "intake", plain.id: "abandoned"}
+    assert audit == {("escalate_intake", f"encounter:{flagged.id}"), ("abandon_intake", f"encounter:{plain.id}")}
+    assert housekeeping.run()["flagged_sent_to_queue"] == 0     # idempotent
     db.close()
 
 

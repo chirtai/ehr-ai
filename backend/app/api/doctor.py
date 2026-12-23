@@ -5,7 +5,7 @@ from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import text, update
+from sqlalchemy import and_, or_, text, update
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -56,9 +56,12 @@ def queue(specialty: str | None = Query(default=None, max_length=40),
     q = (db.query(m.Encounter, m.Patient, m.User.display_name)
          .join(m.Patient, m.Patient.id == m.Encounter.patient_id)
          .outerjoin(m.User, m.User.id == m.Encounter.assigned_doctor_id)
-         .filter(m.Encounter.status.in_(("waiting", "emergency", "in_exam"))))
-    if specialty:
-        q = q.filter(m.Encounter.specialty == specialty)
+         # The patient was told that the care team knows about a warning, so a flagged intake is
+         # listed before it is finished. It cannot be claimed until the patient stops chatting.
+         .filter(or_(m.Encounter.status.in_(("waiting", "emergency", "in_exam")),
+                     and_(m.Encounter.status == "intake", m.Encounter.red_flag.is_(True)))))
+    if specialty:                # a case without a specialty yet must not disappear behind the filter
+        q = q.filter(or_(m.Encounter.specialty == specialty, m.Encounter.specialty.is_(None)))
     now, items = _now(), []
     for enc, p, doctor_name in q.limit(300).all():
         wait = (now - enc.created_at).total_seconds() / 60
