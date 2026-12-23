@@ -1,0 +1,8 @@
+# GPU acceleration for Ollama through Vulkan. Linux hosts only: it needs /dev/dri.
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+services:
+  ollama:
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      OLLAMA_VULKAN: "1"
