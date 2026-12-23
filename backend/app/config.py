@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     llm_yes_level: str = "hard"     # what an LLM "yes" does: "hard" (lock) or "soft" (warn only)
     llm_uncertain_level: Literal["hard", "soft"] = "hard"   # same, for an "uncertain" with evidence
     llm_rule_downgrade: bool = True     # an LLM "no" turns a rule lock into a warning
+    llm_semantic_dismiss: bool = True   # an LLM "no" removes an embedding warning
     llm_rule_timeout: float = 8.0       # seconds to wait for that answer before locking
 
     encryption_key: str

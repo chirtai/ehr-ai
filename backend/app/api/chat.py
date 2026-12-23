@@ -238,10 +238,6 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
     if rule_hit and not settings.llm_rule_downgrade:
         return _lock(db, enc, result.flag, user, request)
 
-    warning = None
-    if result.flag and not rule_hit:              # soft flag from the embedding layer
-        warning = _apply_soft(db, enc, result.flag, user, request, resent)
-
     rows = _chat_rows(db, enc)
     last_assistant = next((r.content for r in reversed(rows) if r.role == "assistant"), None)
 
@@ -258,13 +254,26 @@ def _process_message(db: Session, enc: m.Encounter, user: m.User, content: str,
         db.commit()
         log_action(db, user.id, "llm_safety_error", f"encounter:{enc.id}", request)
 
+    # Soft flag from the embedding layer: recorded unless the LLM clearly rejects it. The doctor
+    # can still see a rejected match in the transcript
+    warning = None
+    if safety.dismissed(result.flag, judgement):
+        db.add(m.ChatMessage(encounter_id=enc.id, role="system",
+                             content=f"[possible match not confirmed by the LLM, no flag raised: "
+                                     f"{result.flag.category}; {result.flag.matched}]"))
+        db.commit()
+        log_action(db, user.id, "red_flag_dismissed",
+                   f"encounter:{enc.id}:{result.flag.category}:{result.flag.source}", request)
+    elif result.flag and not rule_hit:
+        warning = _apply_soft(db, enc, result.flag, user, request, resent)
+
     flag = safety.combine(content, result.flag, judgement)
     if flag and flag.level == "hard":
         return _lock(db, enc, flag, user, request)
     if judgement is None:
         raise HTTPException(503, detail=_unavailable_detail())
 
-    if flag and flag is not result.flag:          # not yet recorded in step 2
+    if flag and flag is not result.flag:          # not yet recorded above
         warning = _apply_soft(db, enc, flag, user, request, resent) or warning
     if judgement.flag and judgement.flag is not flag:      # both layers warned: record both
         warning = _apply_soft(db, enc, judgement.flag, user, request, resent) or warning

@@ -34,7 +34,27 @@ def test_llm_alone_can_raise_the_alarm():
     assert safety.combine("x", None, Judgement("uncertain", LLM_SOFT)) is LLM_SOFT
 
 
-def test_llm_no_never_removes_an_embedding_warning():
+def test_clear_llm_no_removes_an_embedding_warning():
+    assert safety.combine("x", EMBEDDING, Judgement("no")) is None
+
+
+@pytest.mark.parametrize("category", ["suicide_self_harm", "overdose"])
+def test_llm_no_never_removes_a_self_harm_or_overdose_warning(category):
+    warning = flag("soft", "semantic", category)
+    assert safety.combine("x", warning, Judgement("no")) is warning
+
+
+@pytest.mark.parametrize("judgement", [
+    Judgement("no", evidence="shortness of breath"),      # contradicts itself
+    Judgement("uncertain"),                               # no grounded evidence, but not a "no"
+    None,                                                 # the LLM could not run
+])
+def test_embedding_warning_stays_without_a_clear_no(judgement):
+    assert safety.combine("x", EMBEDDING, judgement) is EMBEDDING
+
+
+def test_removing_embedding_warnings_can_be_switched_off(monkeypatch):
+    monkeypatch.setattr(settings, "llm_semantic_dismiss", False)
     assert safety.combine("x", EMBEDDING, Judgement("no")) is EMBEDDING
 
 

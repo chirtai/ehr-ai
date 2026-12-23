@@ -44,6 +44,18 @@ def _may_lift_lock(message: str, judgement: Judgement | None) -> bool:
             and not has_plain_critical_match(message))
 
 
+def dismissed(first: Flag | None, judgement: Judgement | None) -> bool:
+    """True when a clear "no" of the LLM removes a warning of the embedding layer.
+
+    Embeddings match the topic, not the danger ("cough" resembles "coughing up blood").
+    Self-harm and overdose warnings always stay, and so does a "no" that quotes a warning sign.
+    """
+    return (settings.llm_semantic_dismiss
+            and first is not None and first.source == "semantic" and first.level == "soft"
+            and first.category not in semantic_flag.ALWAYS_CHECK
+            and judgement is not None and judgement.verdict == "no" and not judgement.evidence)
+
+
 def combine(message: str, first: Flag | None, judgement: Judgement | None) -> Flag | None:
     """Merge the flag of layers A-C (`first`) with layer D. Pure function: the whole policy.
 
@@ -57,6 +69,8 @@ def combine(message: str, first: Flag | None, judgement: Judgement | None) -> Fl
         return first
     if judgement is None:
         return first
+    if dismissed(first, judgement):
+        return None
     llm_flag = judgement.flag
     if llm_flag and llm_flag.level == "hard":
         return llm_flag

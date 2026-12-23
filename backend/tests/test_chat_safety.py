@@ -211,3 +211,42 @@ def test_warning_lost_in_an_error_is_shown_when_the_message_is_resent(run, monke
     answered = said(*UNANSWERED, ("assistant", "Since when?"))
     out = run("mild headache", soft, enc=flagged("breathing"), rows=answered)
     assert out.response["warning"] is None               # shown once per encounter, as before
+
+
+# ---------- warnings of the embedding layer ----------
+@pytest.fixture
+def embedding(monkeypatch, run):
+    """The embedding layer reports `category` for every message."""
+    def report(category):
+        monkeypatch.setattr(settings, "semantic_enabled", True)
+        monkeypatch.setattr(chat.safety.semantic_flag, "soft_hit",
+                            lambda text: (category, "there is red stuff coming up when I cough", 0.65))
+    return report
+
+
+def test_rejected_embedding_match_is_noted_but_raises_no_flag(run, embedding):
+    embedding("hematemesis")
+    out = run("i cough and have runny nose", verdict("no"))
+    assert out.response["warning"] is None and out.enc.red_flag is False
+    assert out.enc.red_flag_level is None and "red_flag_soft" not in out.actions
+    assert "red_flag_dismissed" in out.actions
+    assert "not confirmed" in out.db.system_notes()[0] and "hematemesis" in out.db.system_notes()[0]
+
+
+def test_embedding_warning_is_recorded_when_the_llm_is_down(run, embedding):
+    embedding("hematemesis")
+    out = run("i cough and have runny nose", llm.LLMError("down"))
+    assert out.error == 503
+    assert (out.enc.red_flag_level, out.enc.red_flag_type) == ("soft", "hematemesis")
+
+
+def test_self_harm_embedding_warning_survives_an_llm_no(run, embedding):
+    embedding("suicide_self_harm")
+    out = run("I am tired of it all", verdict("no"))
+    assert out.enc.red_flag_type == "suicide_self_harm" and out.response["warning"]
+
+
+def test_rejected_match_does_not_clear_an_earlier_flag(run, embedding):
+    embedding("hematemesis")
+    out = run("just a cough", verdict("no"), enc=flagged("breathing"))
+    assert (out.enc.red_flag_level, out.enc.red_flag_type) == ("soft", "breathing")
