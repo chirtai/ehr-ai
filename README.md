@@ -201,7 +201,8 @@ Demo accounts created by the seed script, for local use only:
 | Role | Email | Password |
 |---|---|---|
 | Doctor | `doctor@demo1.vn` | `Demo@12345` |
-| Patient | `patient@demo.vn` | `Demo@12345` |
+| Patient (chart lists a penicillin allergy and hypertension) | `patient@demo.vn` | `Demo@12345` |
+| Patient (empty chart) | `patient2@demo.vn` | `Demo@12345` |
 
 The embedding model `sentence-transformers/all-MiniLM-L6-v2` is downloaded on first use.
 
