@@ -21,6 +21,8 @@ improve emergency detection and to write the documentation.
 - Defined the requirements and the design.
 - Reviewed and approved the AI's plans before implementation.
 - Ran and tested the application.
+- Reported the intake defects of 2026-12-23 from a test case (invented or missing data, repeated questions,
+  a wrong emergency category, a contradictory allergy) and chose between the options for fixing them.
 - Wrote part of the code by hand. The specific files were not recorded.
 
 ## 4. Important AI-generated components
@@ -49,6 +51,22 @@ doctor portal, search, nightly jobs and frontend.
   of the evaluation code and guides from Vietnamese to English.
 - The screenshots in `docs/images/`, taken by a script from a real local run.
 
+**2026-12-23, intake quality** (Claude Code):
+
+- The analysis of the reported case and the plan, approved by the student.
+- Extraction in two LLM calls, with code that drops values the patient did not say.
+- Question topics chosen by code and asked once; the LLM only words the question.
+- The rule that a clear LLM `no` removes an embedding warning, except for self-harm and overdose.
+- Reported allergies in the SOAP draft, with a warning when they differ from the chart.
+- A second demo patient with an empty chart, new tests, new evaluation runs, and the matching updates of
+  `README.md` and this file.
+
+Existing tests were changed together with the behaviour they describe, with the student's approval:
+`test_llm_no_never_removes_an_embedding_warning` and `test_finishes_when_core_complete_after_min_turns`
+were replaced by tests of the new rules, and other tests in `tests/test_interview.py` were adapted to the
+two extraction calls and the new question flow. The dialogue evaluation learned to recognise questions
+about allergies and about what makes a symptom better or worse; no label was changed.
+
 Two existing tests in `tests/test_llm_safety.py` were changed to set
 `llm_uncertain_level="soft"` explicitly, because the default value changed.
 
@@ -64,23 +82,28 @@ asked the AI to:
 5. Design an improvement for emergency detection, compare options, then implement it.
 6. Record progress, commit and push the changes, and write the documentation.
 7. Check whether the system runs on Windows, find and fix its problems, and prepare it for publishing.
+8. Find out why the intake invented severity, lost data, repeated questions and showed a wrong emergency and
+   an unexpected allergy, plan the fixes, then implement them module by module.
+9. Explain where the penicillin allergy came from, and add a demo patient without it.
 
 ## 6. Student modifications
 
 - Adjusted configuration values and thresholds.
 - Changed design decisions.
 
-Specific examples were not recorded.
+Specific examples of the earlier work were not recorded. On 2026-12-23 the student chose that code selects
+the question topic while the LLM words it, where the AI had recommended fixed questions.
 
 ## 7. Validation method
 
 | Method | Result on 2026-12-23 |
 |---|---|
-| Unit tests (`pytest`) | 331 passed (Linux, and CI on Ubuntu and Windows) |
+| Unit tests (`pytest`) | 426 passed (Linux) |
 | Semantic tests (`pytest -m semantic`) | 3 passed |
 | Database tests (`pytest -o addopts="" -m db`) | 24 passed, 2 skipped |
 | Running the server and using the chat and doctor pages in a browser with synthetic data (by script) | Done |
-| Evaluation suite, emergency detection before and after | See section 8 of `README.md` |
+| Two complete intakes through the running server's API after the intake changes, by script, with synthetic data | Done |
+| Evaluation suite, emergency detection and intake before and after | See section 8 of `README.md` |
 
 Limits of this validation:
 

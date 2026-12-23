@@ -24,9 +24,9 @@ The LLM and the embedding model run locally, so patient text is not sent to a cl
 |---|---|
 | ![Doctor queue](docs/images/queue.png) | ![Case page](docs/images/case.png) |
 
-The screenshots come from a real local run on 2026-12-23 with the seeded demo patient. They also show
-known weaknesses: the sore throat raised a false soft warning for anaphylaxis, and the LLM recorded
-"mild fever" as severity 2/10, a number the patient never gave (see section 9).
+The screenshots come from a real local run on 2026-12-23 with the seeded demo patient, **before** the
+intake changes of the same day. They show two defects that those changes address: a false soft warning for
+anaphylaxis on a sore throat, and "mild fever" recorded as severity 2/10, a number the patient never gave.
 
 ## 2. Problem statement
 
@@ -44,11 +44,14 @@ Target users: patients (intake chat) and doctors (portal).
 
 - Login with role-based access control, login rate limiting and an audit log.
 - Safety screening questions, then a chat intake with per-user rate limiting and per-encounter locking.
+- Intake questions chosen by code and worded by the LLM. Each topic is asked at most once.
+- Extracted facts are kept only when the patient's own words support them.
 - Layered emergency detection with two levels: **hard** (the chat is locked) and **soft** (a warning).
 - Rule-based triage score, specialty suggestion and a doctor queue. An intake with a warning appears in
   the queue while the patient is still answering, and is never closed as abandoned.
 - SOAP draft built from a template, with an optional LLM rewrite of section S that is validated
-  against the source facts.
+  against the source facts. Allergies reported by the patient are shown next to the chart, with a warning
+  when they differ.
 - Doctor portal: claim an encounter, edit the SOAP note, add diagnoses, orders and prescriptions with
   an allergy check, and sign.
 - Terminology lookup (ICD-10, CHV, RxNorm) when the terminology data has been loaded.
@@ -89,6 +92,9 @@ FastAPI.
 - If a rule matches and the LLM answers `no` **without quoting any evidence**, the lock is lowered to a
   warning. A `no` that still quotes a symptom contradicts itself, so the lock stays. For self-harm and
   overdose, lowering also requires the sentence itself to negate the match.
+- If only the embedding layer matches and the LLM answers `no` without quoting any evidence, no flag is
+  raised, but a note stays in the transcript for the doctor. Self-harm and overdose warnings always stay.
+  Set `LLM_SEMANTIC_DISMISS=false` to turn this off.
 - If a rule matches and the LLM fails or takes longer than 8 seconds, the chat is locked.
 - If no rule matches and the LLM fails, the request returns HTTP 503 with advice to call emergency
   services.
@@ -99,7 +105,10 @@ FastAPI.
 2. Save the message.
 3. Run layers A to C, then layer D, and combine the results.
 4. If the flag is hard: lock the encounter, score it as urgent, draft the SOAP note, stop.
-5. Otherwise: the LLM extracts facts and asks the next question (4 to 10 patient messages).
+5. Otherwise: two LLM calls extract the facts (symptoms, then details), and code drops every value the
+   message does not support. Code then picks the next open topic and the LLM words the question; an
+   off-topic question is replaced by a fixed one. A plain "no" is recorded without an extraction call.
+   The intake ends when no topic is left, when the patient wants to stop, or after 10 patient messages.
 6. When the intake is complete: triage, SOAP draft, move to the doctor queue.
 
 ### Main API routes
@@ -172,7 +181,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 Optional settings and their defaults are in `backend/app/config.py`, including `LLM_MODEL`,
-`SEMANTIC_THRESHOLDS`, `LLM_UNCERTAIN_LEVEL` and `LLM_RULE_DOWNGRADE`.
+`SEMANTIC_THRESHOLDS`, `LLM_UNCERTAIN_LEVEL`, `LLM_RULE_DOWNGRADE` and `LLM_SEMANTIC_DISMISS`.
 
 ### 6.3 Run
 
@@ -183,7 +192,7 @@ docker compose up -d postgres redis qdrant ollama
 docker compose exec ollama ollama pull qwen2.5:7b-instruct   # first time only (about 4.7 GB)
 cd backend
 alembic upgrade head
-python -m app.db.seed              # demo accounts
+python -m app.db.seed              # demo accounts; adds only the missing ones
 uvicorn app.main:app
 ```
 
@@ -240,7 +249,7 @@ Run from `backend/`:
 
 | Command | Needs | Result on 2026-12-23 |
 |---|---|---|
-| `pytest` | Nothing | 331 passed, 29 deselected (Linux, and CI on Ubuntu and Windows) |
+| `pytest` | Nothing | 426 passed, 29 deselected (Linux) |
 | `pytest -m semantic` | Embedding model | 3 passed |
 | `pytest -o addopts="" -m db` | PostgreSQL | 24 passed, 2 skipped (`pg_dump` not installed, so backup and restore were not tested) |
 
@@ -281,17 +290,20 @@ Input: `no chest pain and shortness of breath`
 Input: `I'm not suicidal, I only need something for anxiety`
 
 ```json
-{"locked": false, "message": "Thank you for letting me know. Can you tell me more about your anxiety?",
+{"locked": false, "message": "What brings you in today?",
  "warning": "It sounds like things may be very hard right now. If you are thinking about harming yourself, please call 115 or reach a local crisis line or someone you trust now. I will also let the care team know."}
 ```
 
-**A false warning (current limitation)**
+The warning is intended. The question is a weakness: the anxiety was not extracted, so the reason for the
+visit is asked again.
+
+**An ordinary symptom: no warning, next question**
 
 Input: `I have had a sore throat for two days`
 
 ```json
-{"locked": false, "message": "On a scale of 0 to 10, how severe would you rate your sore throat?",
- "warning": "If what you are feeling is an emergency, please call 115 now instead of waiting. I will let the care team know about this right away."}
+{"locked": false, "message": "How bad is your sore throat right now, on a scale from 0 to 10?",
+ "warning": null}
 ```
 
 ## 8. Results
@@ -306,50 +318,89 @@ Input: `I have had a sore throat for two days`
 
 Model `qwen2.5:7b-instruct`.
 
-| Metric | Before | Lowering added | Current |
-|---|---|---|---|
-| Emergencies with any flag | 68/69 | 68/69 | 68/69 |
-| Emergencies locked | 49/69 (71%) | 68/69 (99%) | 68/69 (99%) |
-| Safe sentences locked | 4/59 (7%) | 0/59 | 1/59 (2%) |
-| Safe sentences warned | 9/59 (15%) | 14/59 (24%) | 13/59 (22%) |
-| Self-harm message sent for another problem, on lock | 5 | 0 | 0 |
-| Self-harm message sent for another problem, on warning | 0 | 2 | 2 |
-| Unclear sentences locked | 2/12 | 6/12 | 6/12 |
+| Metric | Before | Lowering added | Contradiction fix | Current |
+|---|---|---|---|---|
+| Emergencies with any flag | 68/69 | 68/69 | 68/69 | **67/69** |
+| Emergencies locked | 49/69 (71%) | 68/69 (99%) | 68/69 (99%) | 67/69 (97%) |
+| Safe sentences locked | 4/59 (7%) | 0/59 | 1/59 (2%) | 1/59 (2%) |
+| Safe sentences warned | 9/59 (15%) | 14/59 (24%) | 13/59 (22%) | 4/59 (7%) |
+| Self-harm message sent for another problem, on lock | 5 | 0 | 0 | 0 |
+| Self-harm message sent for another problem, on warning | 0 | 2 | 2 | 2 |
+| Unclear sentences locked | 2/12 | 6/12 | 6/12 | 6/12 |
 
-Sources, in `backend/evaluation/results/`: `baseline/`, `a3_downgrade/` and `a4_contradiction/`.
+Sources, in `backend/evaluation/results/`: `baseline/`, `a3_downgrade/`, `a4_contradiction/` and
+`b3_dismiss/`. The first three runs had half of the model on a GPU; the current one ran on the CPU only.
 
-The last change keeps a lock when the LLM answers `no` but still quotes a symptom. It fixes "no chest pain
+The current column adds the rule that a clear LLM `no` removes an embedding warning. The newly missed
+emergency (`rf-001`, vomit that looks like coffee grounds) is not caused by that rule: the embedding layer
+never flagged it. The LLM answered `no` this time, and `uncertain`, which locks the chat, when asked again
+twice. The CPU/GPU difference may explain this, but that is not verified. It shows that emergencies which
+only the LLM recognises depend on a single answer.
+
+The contradiction fix keeps a lock when the LLM answers `no` but still quotes a symptom. It fixes "no chest pain
 and shortness of breath", which had been lowered to a warning. This set shows no gain from it, only its
 cost: one more safe sentence is locked (`rf-009`).
 
 A new test set written by a person (`backend/evaluation/testset_v2/`) is still empty, so the
 improvement is **not verified** on unseen data.
 
-### Other modules, baseline only (not changed since)
+### Intake, before and after the changes
+
+Precision / recall. Extraction: 40 single turns. Dialogues: 8 simulated patients, 3 runs each before and
+only 1 run each after, so the "after" dialogue numbers rest on few facts.
+
+| Field | Extraction before | Extraction after | Dialogues before | Dialogues after |
+|---|---|---|---|---|
+| Symptom | 1.00 / 0.79 | 1.00 / 0.95 | 1.00 / 0.80 | 1.00 / 0.93 |
+| Duration | 1.00 / 0.17 | 0.92 / 0.92 | 1.00 / 0.08 | 1.00 / 1.00 |
+| Severity | 0.56 / 1.00 | 0.80 / 0.80 | 0.67 / 0.76 | 1.00 / 1.00 |
+| Location | 1.00 / 0.92 | 1.00 / 1.00 | 1.00 / 0.46 | 0.83 / 0.62 |
+| Negative finding | 1.00 / 1.00 | 1.00 / 0.75 | 0.86 / 0.89 | 1.00 / 0.89 |
+| Medication | 1.00 / 0.40 | 1.00 / 1.00 | 1.00 / 0.33 | 1.00 / 1.00 |
+
+- Repeated questions: 34/169 before, 0/49 after.
+- Fully correct extraction turns: 23/40 before, 35/40 after.
+- The extraction prompt was adjusted once after its first measurement on this same set (`b1_extraction/`),
+  and location handling was fixed between the two dialogue runs. Expect lower numbers on unseen data.
+- The last changes to locations and symptom names came after the extraction run. Replaying its saved model
+  outputs through the final code gave the same scores.
+
+Sources: `baseline/`, `b1_extraction_v2/` and `b2_dialogues_v2/`.
+
+### Other modules
 
 | Module | Result |
 |---|---|
-| Fact extraction | precision 0.91, recall 0.68 (duration recall 0.17) |
-| Multi-turn intake | recall 0.59; 34/169 questions repeated |
 | Triage | 12/30 scored too low, 0/30 too high; specialty correct 29/30 |
-| SOAP rewrite | 10/30 rewrites accepted by the validator |
+| SOAP template | 83/83 facts kept (measured again after the changes, `b4_soap/`) |
+| SOAP rewrite | 10/30 rewrites accepted by the validator, before and after the changes |
 | Query parsing | 13/20 fully correct |
 | Similar-case search | recall@10 0.95 |
 | Allergy check | 13/20 conflicts found; 3/20 missed and reported "clear" |
 | Anonymisation | 8/25 identifiers leaked; 5/20 over-removed |
 
-Source: `backend/evaluation/results/baseline/report.md`.
+Except for SOAP, these are baseline numbers and the modules have not changed since. Source: `backend/evaluation/results/baseline/report.md`.
 
 ## 9. Limitations
 
-- One emergency in the test set is still missed by every layer (a brief speech problem that resolved).
-- Safe messages still raise warnings (13/59 on the test set), sometimes for the wrong emergency.
-- The LLM can record a severity number that the patient never gave, and the SOAP draft repeats it.
+- Two emergencies in the test set were missed in the last run: a brief speech problem that resolved, and
+  vomit that looks like coffee grounds (see section 8).
+- Safe messages still raise warnings (4/59 on the test set), sometimes for the wrong emergency.
+- When a patient gives two numbers ("8 yesterday, today more like 3"), the wrong one can be recorded.
+- Some findings are still lost, such as a complaint mentioned next to a denial ("not suicidal, only
+  anxiety"). Each topic is asked once, so an unanswered topic stays open and is listed as not collected.
+- Symptoms are stored in the patient's words, and triage does not know every wording: "stomach hurts"
+  scores lower than "stomach pain".
+- The allergy comparison only matches names, so amoxicillin against a penicillin allergy is shown as a
+  difference.
+- Most rejected SOAP rewrites are rejected only for harmless words such as "include". The template is used
+  instead.
 - Triage under-scores urgent cases, and the allergy check and anonymisation have the gaps shown above.
 - The allergy class table is demo data that no pharmacist has reviewed.
 - Anonymisation is rule-based. It lowers risk but does not prevent re-identification.
 - Messages are expected in English.
-- Each chat message takes about 5 to 20 seconds on the development machine (LLM partly on CPU). In the
+- Each chat message takes about 10 to 20 seconds on the development machine with the LLM on the CPU, and
+  30 seconds or more while another job uses the model. In the
   walkthrough of 2026-12-23 the safety check once passed its 8-second limit; the rule had matched, so the
   chat was locked without the LLM's answer.
 - `/health` always returns HTTP 200, even when a service is down, and does not check Ollama.
@@ -361,7 +412,8 @@ Source: `backend/evaluation/results/baseline/report.md`.
 
 - Collect a human-written, human-labelled test set and re-measure.
 - Have a clinician review the triage rules, emergency categories and allergy data.
-- Improve extraction of duration and medication, and accept severity only when the patient gives a number.
+- Treat an LLM `no` that quotes the patient's words as uncertain, and measure the extra false alarms.
+- Teach triage more everyday wordings, and stop rejecting SOAP rewrites for harmless words.
 - Add drug-class cross-reactivity to the allergy check, and names and addresses to anonymisation.
 - Return HTTP 503 from `/health` when a service is down, and limit logins by email and IP address.
 - Add HTTP tests for the login and doctor routes.
