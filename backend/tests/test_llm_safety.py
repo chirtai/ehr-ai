@@ -4,6 +4,7 @@ import pytest
 
 from app.config import settings
 from app.services import llm, llm_safety
+from app.services.red_flag import crisis_message
 from tests.fakes import ScriptedChat
 
 
@@ -29,7 +30,24 @@ def test_yes_can_be_downgraded_to_soft(monkeypatch):
     assert llm_safety.classify("x").level == "soft"
 
 
-def test_uncertain_is_soft(monkeypatch):
+def test_grounded_uncertain_locks_by_default(monkeypatch):
+    use(monkeypatch, verdict("uncertain", "chest_pain", evidence="feels odd"))
+    assert llm_safety.classify("my arm feels odd").level == "hard"
+
+
+def test_uncertain_self_harm_lock_uses_crisis_message(monkeypatch):
+    use(monkeypatch, verdict("uncertain", "suicide_self_harm", evidence="giving up"))
+    assert llm_safety.classify("i am giving up").message == crisis_message()
+
+
+def test_uncertain_is_never_stricter_than_yes(monkeypatch):
+    monkeypatch.setattr(settings, "llm_yes_level", "soft")
+    use(monkeypatch, verdict("uncertain", "chest_pain", evidence="feels odd"))
+    assert llm_safety.classify("my arm feels odd").level == "soft"
+
+
+def test_uncertain_can_be_set_to_soft(monkeypatch):
+    monkeypatch.setattr(settings, "llm_uncertain_level", "soft")
     use(monkeypatch, verdict("uncertain", "chest_pain", evidence="feels odd"))
     assert llm_safety.classify("my arm feels odd").level == "soft"
 
@@ -84,6 +102,7 @@ def test_uncertain_with_invented_evidence_is_ignored(monkeypatch):
 
 
 def test_uncertain_with_real_evidence_is_kept(monkeypatch):
+    monkeypatch.setattr(settings, "llm_uncertain_level", "soft")
     use(monkeypatch, verdict("uncertain", "chest_pain", evidence="Left ARM feels odd!"))
     f = llm_safety.classify("my left arm feels odd.", None)
     assert f is not None and f.level == "soft" and "evidence" in f.matched

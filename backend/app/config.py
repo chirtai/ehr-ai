@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -20,6 +21,7 @@ class Settings(BaseSettings):
     llm_num_ctx: int = 8192
     llm_timeout: float = 120.0 
     llm_yes_level: str = "hard"     # what an LLM "yes" does: "hard" (lock) or "soft" (warn only)
+    llm_uncertain_level: Literal["hard", "soft"] = "hard"   # same, for an "uncertain" with evidence
 
     encryption_key: str
     hash_pepper: str

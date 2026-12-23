@@ -39,6 +39,16 @@ emergency = "yes": possibly life-threatening, happening now or very recently, fo
 emergency = "uncertain": the quoted words could be a serious warning sign but are unclear.
 emergency = "no": everything else.
 category: the type of emergency shown by the evidence, or "none" when evidence is "".
+  chest_pain: pain, pressure or tightness in the chest, or other signs of a heart attack
+  breathing: difficulty breathing or getting enough air
+  hematemesis: vomiting or coughing up blood, including old blood that has turned dark
+  bleeding: other blood loss, including black or bloody stool
+  stroke: sudden drooping face, weakness, speech or vision trouble, or sudden severe headache
+  consciousness: fainting, seizure, collapse, or cannot be woken
+  anaphylaxis: severe allergic reaction, such as a swelling throat or tongue
+  overdose: too much medicine or drugs, or swallowing something poisonous
+  suicide_self_harm: ONLY thoughts, plans or acts of deliberately harming or killing oneself
+  other_emergency: any other emergency, including accidental injuries and burns
 
 Rules:
 - A symptom that is merely present (a headache, a cough, tiredness), how long it lasted, a pain
@@ -125,7 +135,9 @@ def classify(message: str, last_assistant: str | None = None) -> Flag | None:
     category = verdict.category if verdict.category != "none" else "other_emergency"
     reason = f"{verdict.reason[:120]} | evidence: {verdict.evidence[:120]}"
 
-    if verdict.emergency == "uncertain" or settings.llm_yes_level == "soft":
+    # "uncertain" must never be handled more strictly than "yes"
+    if settings.llm_yes_level == "soft" or (
+            verdict.emergency == "uncertain" and settings.llm_uncertain_level == "soft"):
         return Flag(category, "soft", "llm", reason, soft_message(category))
     msg = crisis_message() if category == "suicide_self_harm" else emergency_message()
     return Flag(category, "hard", "llm", reason, msg)
