@@ -39,6 +39,16 @@ doctor portal, search, nightly jobs and frontend.
   answers `no`. New and updated tests.
 - `README.md`, this file, and the git commits.
 
+**2026-12-23, preparation for publishing** (Claude Code):
+
+- A review of the whole system, which found the defects fixed below.
+- Safety fixes: flagged intakes are shown in the doctor queue and never abandoned, the queue is sorted
+  before it is limited, self-harm advice is kept after an earlier flag, a resent message is not counted
+  twice, and a contradictory LLM `no` no longer lifts a lock. New tests for each fix.
+- Pinned dependencies, Docker settings, `run_nightly.bat`, continuous integration, and the translation
+  of the evaluation code and guides from Vietnamese to English.
+- The screenshots in `docs/images/`, taken by a script from a real local run.
+
 Two existing tests in `tests/test_llm_safety.py` were changed to set
 `llm_uncertain_level="soft"` explicitly, because the default value changed.
 
@@ -53,6 +63,7 @@ asked the AI to:
 4. Plan and build an evaluation, run it on the existing code and analyse the errors.
 5. Design an improvement for emergency detection, compare options, then implement it.
 6. Record progress, commit and push the changes, and write the documentation.
+7. Check whether the system runs on Windows, find and fix its problems, and prepare it for publishing.
 
 ## 6. Student modifications
 
@@ -65,15 +76,15 @@ Specific examples were not recorded.
 
 | Method | Result on 2026-12-23 |
 |---|---|
-| Unit tests (`pytest`) | 318 passed |
+| Unit tests (`pytest`) | 331 passed (Linux, and CI on Ubuntu and Windows) |
 | Semantic tests (`pytest -m semantic`) | 3 passed |
-| Database tests (`pytest -o addopts="" -m db`) | 14 passed, 2 skipped |
-| Running the server and calling the chat and queue API with synthetic data | Done |
+| Database tests (`pytest -o addopts="" -m db`) | 24 passed, 2 skipped |
+| Running the server and using the chat and doctor pages in a browser with synthetic data (by script) | Done |
 | Evaluation suite, emergency detection before and after | See section 8 of `README.md` |
 
 Limits of this validation:
 
 - Tests and evaluation data were largely written by the same AI that wrote the code.
 - Evaluation labels are not human-verified, and the test set had already been used to find errors.
-- One known safety defect remains (section 9 of `README.md`).
+- Known limitations remain (section 9 of `README.md`).
 - There has been no clinical validation.

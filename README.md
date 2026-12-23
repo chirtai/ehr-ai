@@ -1,5 +1,8 @@
 # EHR-AI: Clinical EHR and AI Triage
 
+[![Tests](https://github.com/chirtai/ehr-ai/actions/workflows/test.yml/badge.svg)](https://github.com/chirtai/ehr-ai/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A demo electronic health record (EHR) system with an AI intake assistant that runs on a local LLM.
 
 > **This is not a medical device.** It has not been clinically validated and must not be used with
@@ -12,6 +15,18 @@ emergency, collects structured facts, scores the urgency and drafts a SOAP note.
 reviews the queue, edits the note, records diagnoses, orders and prescriptions, and signs the record.
 
 The LLM and the embedding model run locally, so patient text is not sent to a cloud service.
+
+| Patient chat | Chat locked after an emergency message |
+|---|---|
+| ![Patient chat](docs/images/chat.png) | ![Locked chat](docs/images/chat-locked.png) |
+
+| Doctor queue | One case with the AI draft |
+|---|---|
+| ![Doctor queue](docs/images/queue.png) | ![Case page](docs/images/case.png) |
+
+The screenshots come from a real local run on 2026-12-23 with the seeded demo patient. They also show
+known weaknesses: the sore throat raised a false soft warning for anaphylaxis, and the LLM recorded
+"mild fever" as severity 2/10, a number the patient never gave (see section 9).
 
 ## 2. Problem statement
 
@@ -30,7 +45,8 @@ Target users: patients (intake chat) and doctors (portal).
 - Login with role-based access control, login rate limiting and an audit log.
 - Safety screening questions, then a chat intake with per-user rate limiting and per-encounter locking.
 - Layered emergency detection with two levels: **hard** (the chat is locked) and **soft** (a warning).
-- Rule-based triage score, specialty suggestion and a doctor queue.
+- Rule-based triage score, specialty suggestion and a doctor queue. An intake with a warning appears in
+  the queue while the patient is still answering, and is never closed as abandoned.
 - SOAP draft built from a template, with an optional LLM rewrite of section S that is validated
   against the source facts.
 - Doctor portal: claim an encounter, edit the SOAP note, add diagnoses, orders and prescriptions with
@@ -70,9 +86,9 @@ FastAPI.
 `safety.combine` holds the whole policy for merging the layers:
 
 - An LLM answer of `yes`, or `uncertain` with quoted evidence, locks the chat.
-- If a rule matches and the LLM answers `no`, the lock is lowered to a warning. For self-harm and
-  overdose this also requires the sentence itself to negate the match. See the known defect in
-  section 9.
+- If a rule matches and the LLM answers `no` **without quoting any evidence**, the lock is lowered to a
+  warning. A `no` that still quotes a symptom contradicts itself, so the lock stays. For self-harm and
+  overdose, lowering also requires the sentence itself to negate the match.
 - If a rule matches and the LLM fails or takes longer than 8 seconds, the chat is locked.
 - If no rule matches and the LLM fails, the request returns HTTP 503 with advice to call emergency
   services.
@@ -112,43 +128,40 @@ backend/
   tests/          Unit, semantic and database tests
   evaluation/     Test sets, evaluation code and measured results
 frontend/         Patient chat, doctor portal, shared script
-airflow/          DAG and image for the nightly jobs
-docs/             Progress notes (Vietnamese)
+airflow/          DAG and image for the nightly jobs (experimental)
+docs/images/      Screenshots used in this file
+.github/          Continuous integration (Ubuntu and Windows)
 docker-compose.yml
+docker-compose.gpu.yml
 docker-compose.airflow.yml
 ```
 
 ## 6. Installation, run and test
 
-Developed on Linux with Python 3.11.18 and Docker Compose. Windows has **not been verified**, and the
-`ollama` service maps `/dev/dri`, so it needs a Linux host.
+Developed on Linux with Python 3.11 and Docker Compose.
 
-### 6.1 Install (not verified on a clean machine)
+| Platform | What has been checked |
+|---|---|
+| Linux | Sections 6.1 to 6.3 and 6.6, except the `ollama pull` step |
+| Windows | In CI on a clean machine: installing the requirements, the unit tests, and that `run_nightly.bat` finds the virtual environment. The full system (Docker Desktop, Ollama, the web pages) is **not verified** |
+
+### 6.1 Install
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r backend/requirements.txt
-pip install pyyaml                 # needed by backend/evaluation
 ```
+
+CI runs this installation on clean Ubuntu and Windows machines. On Linux, install the CPU build of PyTorch
+first if you do not need CUDA: `pip install torch --index-url https://download.pytorch.org/whl/cpu`.
 
 ### 6.2 Configure
 
-Create a `.env` file in the project root. It is ignored by git; never commit it.
+Copy the template and fill in the empty values. `.env` is ignored by git; never commit it.
 
 ```bash
-POSTGRES_USER=
-POSTGRES_PASSWORD=
-POSTGRES_DB=
-POSTGRES_HOST=127.0.0.1
-POSTGRES_PORT=5433
-REDIS_URL=redis://localhost:6379/0
-QDRANT_URL=http://localhost:6333
-ENCRYPTION_KEY=        # Fernet key
-HASH_PEPPER=           # random string
-JWT_SECRET=            # random string
-BACKUP_KEY=            # Fernet key, only for the backup job
-RESEARCH_SALT=         # random string, only for the research export
+cp .env.example .env               # Windows: copy .env.example .env
 ```
 
 Generate the values:
@@ -174,6 +187,13 @@ python -m app.db.seed              # demo accounts
 uvicorn app.main:app
 ```
 
+All ports are published on `127.0.0.1` only. Ollama runs on the CPU by default. On a Linux host with an
+AMD or Intel GPU, start the services with Vulkan acceleration instead:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+```
+
 Then open `http://localhost:8000/chat/` (patient) or `http://localhost:8000/portal/` (doctor).
 
 Demo accounts created by the seed script, for local use only:
@@ -185,9 +205,9 @@ Demo accounts created by the seed script, for local use only:
 
 The embedding model `sentence-transformers/all-MiniLM-L6-v2` is downloaded on first use.
 
-Checked on 2026-12-23 against an empty database: migrations, seeding, server start, `/health`, the
-chat and queue requests in section 7, and HTTP 200 for `/chat/`, `/portal/` and `/docs`. The model
-had been downloaded earlier, so the `ollama pull` step was not run that day.
+Checked on 2026-12-23 against an empty database: migrations, seeding, server start, `/health`, and a full
+walkthrough in a browser: four chats, one of them completed, then the doctor queue and one claimed case.
+The model had been downloaded earlier, so the `ollama pull` step was not run that day.
 
 ### 6.4 Optional data (not verified)
 
@@ -200,17 +220,18 @@ python -m scripts.load_terminology chv <CHV_concepts_terms.tsv>
 python -m scripts.load_rxnorm <rxnorm_folder_with_RRF_files>
 ```
 
-The folder `backend/app/data/` is also ignored by git, including `redflag_terms.txt` and
-`medical_vocab.txt` used for spelling correction. Without them the application starts, but that
-correction is silently reduced.
+The spelling correction for emergency words uses `backend/app/data/redflag_terms.txt`, which is in the
+repository. A larger optional word list, `medical_vocab.txt`, is ignored by git and can be generated with
+`python -m scripts.build_vocab <text files>`.
 
-### 6.5 Nightly jobs (command line and Airflow not verified)
+### 6.5 Nightly jobs (a full run is not verified)
 
 ```bash
 cd backend && python -m jobs.run all
 ```
 
-For Airflow, see `docker-compose.airflow.yml`. It has not been tested.
+On Windows, schedule `backend\scripts\run_nightly.bat` with Task Scheduler; it logs to `backups\nightly.log`.
+`docker-compose.airflow.yml` is an experimental alternative: its image has never been built or run.
 
 ### 6.6 Tests
 
@@ -218,9 +239,9 @@ Run from `backend/`:
 
 | Command | Needs | Result on 2026-12-23 |
 |---|---|---|
-| `pytest` | Nothing | 318 passed, 19 deselected |
+| `pytest` | Nothing | 331 passed, 29 deselected (Linux, and CI on Ubuntu and Windows) |
 | `pytest -m semantic` | Embedding model | 3 passed |
-| `pytest -o addopts="" -m db` | PostgreSQL | 14 passed, 2 skipped (`pg_dump` not installed, so backup and restore were not tested) |
+| `pytest -o addopts="" -m db` | PostgreSQL | 24 passed, 2 skipped (`pg_dump` not installed, so backup and restore were not tested) |
 
 Evaluation:
 
@@ -229,7 +250,8 @@ python -m evaluation.run --check                # validate the test-set labels
 python -m evaluation.run --module redflag       # needs Ollama
 ```
 
-Each run writes to a new timestamped folder in `backend/evaluation/results/`.
+Each run writes to a new timestamped folder in `backend/evaluation/results/`. The reports already stored
+there are kept exactly as they were produced, so their text is in Vietnamese; new reports are in English.
 
 ## 7. Example input and output
 
@@ -238,6 +260,15 @@ Real responses from the local server with synthetic data (`POST /encounters/{id}
 **Emergency: the chat is locked**
 
 Input: `I have crushing chest pain and I can't breathe`
+
+```json
+{"locked": true, "category": "breathing",
+ "message": "What you describe could be a medical emergency. Please call 115 or go to the nearest emergency room right now. Do not wait, and do not drive yourself if you feel unwell. This chat has been paused for your safety."}
+```
+
+**Partly negated emergency: the chat is locked**
+
+Input: `no chest pain and shortness of breath`
 
 ```json
 {"locked": true, "category": "breathing",
@@ -267,24 +298,28 @@ Input: `I have had a sore throat for two days`
 ### Read this first
 
 - The labels were assigned by an LLM (Claude) and have **not** been checked by a person.
-- The same LLM wrote the sentences after reading the code.
+- The same LLM wrote the sentences after reading the code. All of them are synthetic.
 - The set was used to find errors before the changes, so the "after" numbers are likely optimistic.
 
 ### Emergency detection, before and after the changes (140 sentences: 69 emergency, 59 safe, 12 unclear)
 
 Model `qwen2.5:7b-instruct`.
 
-| Metric | Before | After |
-|---|---|---|
-| Emergencies with any flag | 68/69 | 68/69 |
-| Emergencies locked | 49/69 (71%) | 68/69 (99%) |
-| Safe sentences locked | 4/59 (7%) | 0/59 |
-| Safe sentences warned | 9/59 (15%) | 14/59 (24%) |
-| Self-harm message sent for another problem, on lock | 5 | 0 |
-| Self-harm message sent for another problem, on warning | 0 | 2 |
-| Unclear sentences locked | 2/12 | 6/12 |
+| Metric | Before | Lowering added | Current |
+|---|---|---|---|
+| Emergencies with any flag | 68/69 | 68/69 | 68/69 |
+| Emergencies locked | 49/69 (71%) | 68/69 (99%) | 68/69 (99%) |
+| Safe sentences locked | 4/59 (7%) | 0/59 | 1/59 (2%) |
+| Safe sentences warned | 9/59 (15%) | 14/59 (24%) | 13/59 (22%) |
+| Self-harm message sent for another problem, on lock | 5 | 0 | 0 |
+| Self-harm message sent for another problem, on warning | 0 | 2 | 2 |
+| Unclear sentences locked | 2/12 | 6/12 | 6/12 |
 
-Sources: `backend/evaluation/results/baseline/` and `backend/evaluation/results/a3_downgrade/`.
+Sources, in `backend/evaluation/results/`: `baseline/`, `a3_downgrade/` and `a4_contradiction/`.
+
+The last change keeps a lock when the LLM answers `no` but still quotes a symptom. It fixes "no chest pain
+and shortness of breath", which had been lowered to a warning. This set shows no gain from it, only its
+cost: one more safe sentence is locked (`rf-009`).
 
 A new test set written by a person (`backend/evaluation/testset_v2/`) is still empty, so the
 improvement is **not verified** on unseen data.
@@ -306,27 +341,34 @@ Source: `backend/evaluation/results/baseline/report.md`.
 
 ## 9. Limitations
 
-- **Known safety defect:** "no chest pain and shortness of breath" is lowered from a lock to a
-  warning, because the LLM answers `no` while quoting "shortness of breath". Setting
-  `LLM_RULE_DOWNGRADE=false` turns the lowering off.
 - One emergency in the test set is still missed by every layer (a brief speech problem that resolved).
+- Safe messages still raise warnings (13/59 on the test set), sometimes for the wrong emergency.
+- The LLM can record a severity number that the patient never gave, and the SOAP draft repeats it.
 - Triage under-scores urgent cases, and the allergy check and anonymisation have the gaps shown above.
 - The allergy class table is demo data that no pharmacist has reviewed.
 - Anonymisation is rule-based. It lowers risk but does not prevent re-identification.
 - Messages are expected in English.
-- Each chat message takes several seconds on the development machine (LLM partly on CPU).
-- Terminology data, spelling word lists, Windows support and Airflow are not covered by this
-  repository's verification.
+- Each chat message takes about 5 to 20 seconds on the development machine (LLM partly on CPU). In the
+  walkthrough of 2026-12-23 the safety check once passed its 8-second limit; the rule had matched, so the
+  chat was locked without the LLM's answer.
+- `/health` always returns HTTP 200, even when a service is down, and does not check Ollama.
+- Login attempts are limited per email address, so one person can lock another person's account out.
+- The login and doctor routes have no HTTP-level tests.
+- Loading terminology data, the full system on Windows, a full nightly run and Airflow are not verified.
 
 ## 10. Future improvements
 
-- Fix the lock-lowering defect.
 - Collect a human-written, human-labelled test set and re-measure.
 - Have a clinician review the triage rules, emergency categories and allergy data.
 - Improve extraction of duration and medication, and accept severity only when the patient gives a number.
 - Add drug-class cross-reactivity to the allergy check, and names and addresses to anonymisation.
-- Add the small word lists to the repository and add PyYAML to `requirements.txt`.
+- Return HTTP 503 from `/health` when a service is down, and limit logins by email and IP address.
+- Add HTTP tests for the login and doctor routes.
 
 ## AI usage
 
 This project was built with substantial AI assistance. See [AI_usage.md](AI_usage.md).
+
+## License
+
+[MIT](LICENSE). Terminology data (ICD-10, CHV, RxNorm) is not included and has its own licences.
