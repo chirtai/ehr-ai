@@ -98,6 +98,8 @@ class Judgement:
     "uncertain", which must not be read as the model saying the patient is safe."""
     verdict: str                    # "yes" | "uncertain" | "no"
     flag: Flag | None = None
+    evidence: str = ""              # only kept for "no": the prompt demands "" there, so a quote
+                                    # means that the answer contradicts itself
 
 
 # Normalize and drop clause markers so a quote can span punctuation
@@ -141,7 +143,7 @@ def judge(message: str, last_assistant: str | None = None,
     verdict = SafetyVerdict.model_validate_json(raw)     # raises if malformed -> fail closed
 
     if verdict.emergency == "no":
-        return Judgement("no")
+        return Judgement("no", evidence=verdict.evidence.strip())
     if verdict.emergency == "uncertain" and not _grounded(
             verdict.evidence, message, last_assistant or ""):
         log.info("layer D ignored ungrounded 'uncertain': %s | evidence=%r",

@@ -111,6 +111,16 @@ def test_denied_rule_hit_warns_instead_of_locking(run):
     assert out.enc.red_flag_level == "soft" and "red_flag_soft" in out.actions
 
 
+def test_contradictory_llm_no_keeps_the_rule_lock(run):
+    out = run("no chest pain and shortness of breath", verdict("no", "breathing", "shortness of breath"))
+    assert out.locked[0].source == "regex" and out.locked[0].category == "breathing"
+
+
+def test_blank_evidence_does_not_count_as_a_quote(run):
+    out = run("I nearly fainted but I am fine", verdict("no", evidence="  "))
+    assert not out.locked and out.enc.red_flag_level == "soft"
+
+
 def test_rule_hit_waits_only_a_short_time_for_the_llm(run):
     out = run("I cannot breathe", verdict("yes", "breathing"))
     assert out.llm.calls[0]["timeout"] == settings.llm_rule_timeout

@@ -36,9 +36,12 @@ def assess(text: str) -> Assessment:
     return result
 
 
-# Self-harm and overdose need the sentence itself to deny them, not only the model's "no"
-def _may_lift_lock(message: str) -> bool:
-    return settings.llm_rule_downgrade and not has_plain_critical_match(message)
+# A "no" that still quotes a warning sign contradicts itself and must not lift a lock.
+# Self-harm and overdose also need the sentence itself to deny them, not only the model's "no".
+def _may_lift_lock(message: str, judgement: Judgement | None) -> bool:
+    return (settings.llm_rule_downgrade
+            and judgement is not None and judgement.verdict == "no" and not judgement.evidence
+            and not has_plain_critical_match(message))
 
 
 def combine(message: str, first: Flag | None, judgement: Judgement | None) -> Flag | None:
@@ -48,7 +51,7 @@ def combine(message: str, first: Flag | None, judgement: Judgement | None) -> Fl
     the returned flag is hard.
     """
     if first and first.level == "hard":
-        if judgement and judgement.verdict == "no" and _may_lift_lock(message):
+        if _may_lift_lock(message, judgement):
             return replace(first, level="soft", message=soft_message(first.category),
                            matched=f"{first.matched} (lock lifted: LLM saw no emergency)")
         return first

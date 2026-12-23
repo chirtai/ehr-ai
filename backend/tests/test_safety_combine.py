@@ -85,3 +85,10 @@ def test_llm_no_is_not_enough_without_a_clear_denial(category, message):
 def test_denied_self_harm_or_overdose_can_be_downgraded(category, message):
     rule = flag("hard", "regex", category)
     assert safety.combine(message, rule, Judgement("no")).level == "soft"
+
+
+def test_llm_no_that_quotes_a_warning_sign_does_not_lift_the_lock():
+    rule = flag("hard", "regex", "breathing")
+    message = "no chest pain and shortness of breath"
+    assert safety.combine(message, rule, Judgement("no", evidence="shortness of breath")) is rule
+    assert safety.combine(message, None, Judgement("no", evidence="shortness of breath")) is None
